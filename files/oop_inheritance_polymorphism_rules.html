@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>ירושה, הכלה ופולימורפיזם ב-Java — דף כללי היסוד המלא</title>
+  <title>ירושה, הכלה ופולימורפיזם ב-Java — כללי היסוד</title>
   <style>
     :root {
       --bg: #0e1117;
@@ -152,30 +152,24 @@
       border: 1px solid transparent;
       padding: 4px 10px;
       border-radius: 6px;
-      transition: border-color 0.15s, transform 0.1s;
+      transition: border-color 0.15s;
     }
 
-    .res-link:hover {
-      border-color: var(--accent);
-    }
+    .res-link:hover { border-color: var(--accent); }
 
     .res-link.secondary {
       color: var(--green);
       background: var(--green-soft);
     }
 
-    .res-link.secondary:hover {
-      border-color: var(--green);
-    }
+    .res-link.secondary:hover { border-color: var(--green); }
 
     .res-link.video {
       color: var(--purple);
       background: var(--purple-soft);
     }
 
-    .res-link.video:hover {
-      border-color: var(--purple);
-    }
+    .res-link.video:hover { border-color: var(--purple); }
 
     /* Controls bar */
     .toolbar {
@@ -188,9 +182,7 @@
       border-top: 1px solid var(--border-soft);
     }
 
-    .search-wrap {
-      flex: 1 1 240px;
-    }
+    .search-wrap { flex: 1 1 240px; }
 
     .search-input {
       width: 100%;
@@ -205,9 +197,7 @@
       transition: border-color 0.15s;
     }
 
-    .search-input:focus {
-      border-color: var(--accent);
-    }
+    .search-input:focus { border-color: var(--accent); }
 
     .btn {
       background: var(--surface-2);
@@ -356,7 +346,7 @@
     .tag-core   { background: var(--accent-soft); color: var(--accent); }
     .tag-trap   { background: var(--red-soft); color: var(--red); }
     .tag-tip    { background: var(--green-soft); color: var(--green); }
-    .tag-exam   { background: var(--purple-soft); color: var(--purple); }
+    .tag-design { background: var(--purple-soft); color: var(--purple); }
     .tag-warn   { background: var(--amber-soft); color: var(--amber); }
 
     ul.rules-list {
@@ -364,9 +354,7 @@
       margin: 6px 0 8px;
     }
 
-    ul.rules-list li {
-      margin-bottom: 6px;
-    }
+    ul.rules-list li { margin-bottom: 6px; }
 
     /* Inline code & code blocks */
     code {
@@ -593,12 +581,6 @@
       fill: var(--text);
       stroke: var(--text);
       stroke-width: 1.4;
-    }
-
-    .svg-diamond-hollow {
-      fill: var(--code-bg);
-      stroke: var(--text-muted);
-      stroke-width: 1.6;
     }
 
     .svg-text {
@@ -857,7 +839,7 @@
       .svg-box { fill: #ffffff !important; stroke: #334155 !important; }
       .svg-box-root { fill: #f3e8ff !important; stroke: #6b21a8 !important; }
       .svg-box-comp { fill: #eff6ff !important; stroke: #1d4ed8 !important; }
-      .svg-arrow-hollow, .svg-diamond-hollow { fill: #ffffff !important; stroke: #334155 !important; }
+      .svg-arrow-hollow { fill: #ffffff !important; stroke: #334155 !important; }
       .svg-diamond-filled { fill: #111111 !important; stroke: #111111 !important; }
       .svg-line { stroke: #334155 !important; }
       .svg-text, .svg-field-text { fill: #111111 !important; }
@@ -874,16 +856,16 @@
 <body>
   <div class="container">
     <header class="hero">
-      <span class="eyebrow">שאלון שני • תכנות מונחה עצמים (Java)</span>
-      <h1>ירושה, הכלה ופולימורפיזם — דף כללי היסוד המלא</h1>
+      <span class="eyebrow">תכנות מונחה עצמים • Java</span>
+      <h1>ירושה, הכלה ופולימורפיזם — דף כללי היסוד</h1>
       <p class="hero-sub">
-        כל החוקים, הסימונים, המלכודות וכללי הבגרות במקום אחד ובסדר כרונולוגי — מהבנת הזיכרון ועץ ההורשה ועד מאגר מקרים מקיף לבדיקה עצמית.
+        ריכוז כרונולוגי ומדויק של כל החוקים, הסימונים, המלכודות ושיטות העבודה — מהבנת הזיכרון ומבנה המחלקות ועד מאגר מקרים מקיף לבדיקה עצמית.
       </p>
 
-      <!-- Direct links to uploaded code & exercises -->
+      <!-- Direct links to code & exercises -->
       <div class="links-bar">
         <div class="link-group">
-          <div class="link-group-title">בגרות 2025 שאלה 11 (One / Two / Three)</div>
+          <div class="link-group-title">תרגול 1 — מחלקות One / Two / Three</div>
           <div class="link-chips">
             <a class="res-link" href="https://docs.google.com/document/d/1dPPWkgOl4IKoF0Zn5jIGQYWXBPx0ECgH3_FN33osOOA/edit?usp=sharing" target="_blank" rel="noopener">📄 קוד להדפסה</a>
             <a class="res-link secondary" href="https://pythontutor.com/visualize.html#code=public%20class%20Main%20%7B%0A%20%20%20%20public%20static%20void%20main%28String%5B%5D%20args%29%20%7B%0A%0A%20%20%20%20%7D%0A%7D%0A%0A//%20-------------------------------------------------%0A%0Aclass%20One%20%7B%0A%20%20%20%20public%20static%20int%20count%20%3D%200%3B%0A%20%20%20%20private%20int%20number%3B%0A%0A%20%20%20%20public%20One%28%29%20%7B%0A%20%20%20%20%20%20%20%20count%2B%2B%3B%0A%20%20%20%20%20%20%20%20number%20%3D%20count%3B%0A%20%20%20%20%7D%0A%0A%20%20%20%20public%20One%28int%20num%29%20%7B%0A%20%20%20%20%20%20%20%20number%20%3D%20num%3B%0A%20%20%20%20%7D%0A%0A%20%20%20%20public%20String%20toString%28%29%20%7B%0A%20%20%20%20%20%20%20%20return%20count%20%2B%20%22,%20%22%20%2B%20number%3B%0A%20%20%20%20%7D%0A%7D%0A%0A//%20-------------------------------------------------%0A%0Aclass%20Two%20extends%20One%20%7B%0A%20%20%20%20private%20String%20strTwo%3B%0A%0A%20%20%20%20public%20Two%28%29%20%7B%0A%20%20%20%20%20%20%20%20strTwo%20%3D%20%22Fast%22%3B%0A%20%20%20%20%7D%0A%0A%20%20%20%20public%20Two%28String%20s%29%20%7B%0A%20%20%20%20%20%20%20%20super%2815%29%3B%0A%20%20%20%20%20%20%20%20strTwo%20%3D%20s%3B%0A%20%20%20%20%7D%0A%0A%20%20%20%20public%20String%20toString%28%29%20%7B%0A%20%20%20%20%20%20%20%20return%20%20super.toString%28%29%20%2B%20%22%20%22%2BstrTwo%3B%0A%20%20%20%20%7D%0A%7D%0A%0A//%20-------------------------------------------------%0A%0Aclass%20Three%20extends%20Two%20%7B%0A%20%20%20%20private%20String%20strThree%3B%0A%0A%20%20%20%20public%20Three%28String%20s%29%20%7B%0A%20%20%20%20%20%20%20%20strThree%20%3D%20s%3B%0A%20%20%20%20%7D%0A%0A%20%20%20%20public%20String%20toString%28%29%20%7B%0A%20%20%20%20%20%20%20%20return%20super.toString%28%29%2B%20%22%20%22%2BstrThree%3B%0A%20%20%20%20%7D%0A%7D&cumulative=false&heapPrimitives=nevernest&mode=edit&origin=opt-frontend.js&py=java&rawInputLstJSON=%5B%5D&textReferences=false" target="_blank" rel="noopener">▶ PythonTutor</a>
@@ -891,7 +873,7 @@
           </div>
         </div>
         <div class="link-group">
-          <div class="link-group-title">בגרות 2025 שאלה 12 (A / B / C / D)</div>
+          <div class="link-group-title">תרגול 2 — מחלקות A / B / C / D</div>
           <div class="link-chips">
             <a class="res-link" href="https://docs.google.com/document/d/1K9YNGhaTaYm-RYNSeo1kM3UvFUA2_D990kyty1yBK0I/edit?usp=sharing" target="_blank" rel="noopener">📄 קוד להדפסה</a>
             <a class="res-link secondary" href="https://pythontutor.com/render.html#code=class%20A%20%7B%0A%20%20%20%20protected%20int%20i%3B%0A%0A%20%20%20%20public%20A%28int%20i%29%20%7B%0A%20%20%20%20%20%20%20%20this.i%20%3D%20i%3B%0A%20%20%20%20%7D%0A%7D%0A%0A//%20------------------------------------------------------------%0A%0Aclass%20B%20extends%20A%20%7B%0A%20%20%20%20public%20B%28int%20i%29%20%7B%0A%20%20%20%20%20%20%20%20super%28i%20%2B%201%29%3B%0A%20%20%20%20%7D%0A%0A%20%20%20%20public%20boolean%20foo%28Object%20myObject%29%20%7B%0A%20%20%20%20%20%20%20%20System.out.println%28%22foo%20%281%29%22%29%3B%0A%20%20%20%20%20%20%20%20return%20%28myObject%20instanceof%20B%29%20%26%26%20%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%28%28%28B%29%20myObject%29.i%20%3D%3D%20this.i%29%3B%0A%20%20%20%20%7D%0A%0A%20%20%20%20public%20boolean%20foo%28B%20myB,%20int%20num%29%20%7B%0A%20%20%20%20%20%20%20%20System.out.println%28%22foo%20%282%29%22%29%3B%0A%20%20%20%20%20%20%20%20return%20%28this.i%20%2B%20myB.i%29%20%3C%20num%3B%0A%20%20%20%20%7D%0A%7D%0A%0A//%20------------------------------------------------------------%0A%0Aclass%20C%20extends%20B%20%7B%0A%20%20%20%20public%20C%28int%20i%29%20%7B%0A%20%20%20%20%20%20%20%20super%28i%29%3B%0A%20%20%20%20%7D%0A%0A%20%20%20%20public%20boolean%20foo%28int%20num%29%20%7B%0A%20%20%20%20%20%20%20%20System.out.println%28%22foo%20%283%29%22%29%3B%0A%20%20%20%20%20%20%20%20return%20this.i%20!%3D%20num%3B%0A%20%20%20%20%7D%0A%7D%0A%0A//%20------------------------------------------------------------%0A%0Aclass%20D%20extends%20B%20%7B%0A%20%20%20%20public%20D%28int%20i%29%20%7B%0A%20%20%20%20%20%20%20%20super%28i%20*%202%29%3B%0A%20%20%20%20%7D%0A%0A%20%20%20%20public%20boolean%20foo%28B%20myB,%20int%20num%29%20%7B%0A%20%20%20%20%20%20%20%20System.out.println%28%22foo%20%284%29%22%29%3B%0A%20%20%20%20%20%20%20%20return%20super.foo%28myB,%2020%29%3B%0A%20%20%20%20%7D%0A%7D%0A%0A//%20------------------------------------------------------------%0A%0Apublic%20class%20Tester%20%7B%0A%20%20%20%20public%20static%20void%20main%28String%5B%5D%20args%29%20%7B%0A%0A%20%20%20%20%20%20%20%20A%20a%20%20%3D%20new%20A%281%29%3B%0A%20%20%20%20%20%20%20%20B%20b%20%20%3D%20new%20B%282%29%3B%0A%20%20%20%20%20%20%20%20C%20c%20%20%3D%20new%20C%283%29%3B%0A%20%20%20%20%20%20%20%20D%20d%20%20%3D%20new%20D%284%29%3B%0A%20%20%20%20%20%20%20%20B%20bd%20%3D%20new%20D%285%29%3B%0A%20%20%20%20%20%20%20%20A%20ac%20%3D%20new%20C%286%29%3B%0A%0A%20%20%20%20%20%20%20%20System.out.println%28c.foo%285%29%29%3B%0A%20%20%20%20%20%20%20%20System.out.println%28d.foo%28a%29%29%3B%0A%20%20%20%20%20%20%20%20System.out.println%28b.foo%28bd%29%29%3B%0A%20%20%20%20%20%20%20%20System.out.println%28bd.foo%28b,%201%29%29%3B%0A%20%20%20%20%20%20%20%20System.out.println%28%28%28C%29%20ac%29.foo%28c%29%29%3B%0A%20%20%20%20%7D%0A%7D&cumulative=false&curInstr=65&heapPrimitives=nevernest&mode=display&origin=opt-frontend.js&py=java&rawInputLstJSON=%5B%5D&textReferences=false" target="_blank" rel="noopener">▶ PythonTutor</a>
@@ -903,7 +885,7 @@
 
       <div class="toolbar">
         <div class="search-wrap">
-          <input id="searchInput" class="search-input" type="text" placeholder="חיפוש מהיר: הכלה, יהלום, super, protected, instanceof, static, ClassCastException, UML..." />
+          <input id="searchInput" class="search-input" type="text" placeholder="חיפוש מהיר: הכלה, יהלום, תאריך לידה, super, protected, instanceof, static, ClassCastException, UML..." />
         </div>
         <button id="toggleExamplesBtn" class="btn" type="button">פתח את כל הדוגמאות והפתרונות</button>
         <button id="themeBtn" class="btn" type="button">מצב בהיר</button>
@@ -918,7 +900,7 @@
       <a class="stage-pill" href="#stage-4"><span>4</span> פולימורפיזם ודריסה</a>
       <a class="stage-pill" href="#stage-5"><span>5</span> המרות ושגיאות</a>
       <a class="stage-pill" href="#stage-6"><span>6</span> UML ותמונת זיכרון</a>
-      <a class="stage-pill" href="#stage-7"><span>7</span> מאגר מקרים מקיף (15)</a>
+      <a class="stage-pill" href="#stage-7"><span>7</span> מאגר מקרים מקיף (16)</a>
     </nav>
 
     <div id="noResults" class="no-results">
@@ -946,7 +928,7 @@
           <li>כל <code>new</code> יוצר <strong>מופע חדש ונפרד</strong> בזיכרון. הכרזה על מצביע בלי <code>new</code> לא יוצרת מופע, והשמה כמו <code>b = a</code> מעתיקה רק את המצביע — שני המשתנים יצביעו לאותו אובייקט.</li>
         </ul>
         <div class="callout">
-          <strong>דיוק במושגים:</strong> לעיתים מתרגמים <em>True Object</em> כ"האובייקט האמיתי". הניסוח החד והברור ביותר במבחן הוא <strong>אובייקט ה-<code>new</code></strong> מול <strong>סוג המצביע</strong>.
+          <strong>דיוק במושגים:</strong> לעיתים מתרגמים <em>True Object</em> כ"האובייקט האמיתי". הניסוח החד והברור ביותר הוא <strong>אובייקט ה-<code>new</code></strong> מול <strong>סוג המצביע</strong>.
         </div>
       </div>
 
@@ -957,76 +939,62 @@
         </div>
         <ul class="rules-list">
           <li><strong>כל מחלקה ב-Java יורשת מ-<code>Object</code></strong> (ישירות אם אין <code>extends</code>, או בעקיפין דרך האב). לכן <code>Object</code> היא תמיד השורש בראש העץ.</li>
-          <li><strong>מתי חובה לשרטט את <code>Object</code> בעץ ההורשה?</strong> במיוחד כאשר יש פעולה שמקבלת פרמטר מסוג <code>Object</code> (כמו <code>foo(Object myObject)</code> בשאלה 12) או דריסה של <code>toString()</code> / <code>equals(Object)</code>.</li>
+          <li><strong>מתי חשוב לשרטט את <code>Object</code> בעץ ההורשה?</strong> במיוחד כאשר יש פעולה שמקבלת פרמטר מסוג <code>Object</code> (כמו <code>foo(Object myObject)</code> בתרגול 2) או דריסה של <code>toString()</code> / <code>equals(Object)</code>.</li>
           <li>אם מחלקה לא דרסה את <code>toString()</code>, הדפסת אובייקט מפעילה את הגרסה של <code>Object</code> ומדפיסה שם מחלקה וכתובת זיכרון מדומה.</li>
           <li><strong>סימון תקני ב-UML:</strong> חץ ההורשה הוא תמיד קו רציף עם <strong>משולש ריק</strong> המצביע אל מחלקת האב.</li>
         </ul>
 
         <div class="grid-2">
-          <!-- SVG Tree 1: Question 11 -->
+          <!-- SVG Tree 1: Exercise 1 -->
           <div class="diagram-box">
-            <div class="diagram-caption">עץ הורשה שרשרתי — שאלה 11</div>
+            <div class="diagram-caption">עץ הורשה שרשרתי — תרגול 1</div>
             <svg class="diagram-svg" width="210" height="255" viewBox="0 0 210 255" role="img" aria-label="עץ הורשה: Three יורש מ-Two, יורש מ-One, יורש מ-Object">
-              <!-- Object -->
               <rect class="svg-box-root" x="55" y="8" width="100" height="32" rx="7"/>
               <text class="svg-text-root" x="105" y="29" text-anchor="middle">Object</text>
 
-              <!-- Arrow One -> Object (hollow triangle) -->
               <line class="svg-line" x1="105" y1="74" x2="105" y2="52"/>
               <polygon class="svg-arrow-hollow" points="105,40 98,53 112,53"/>
 
-              <!-- One -->
               <rect class="svg-box" x="55" y="74" width="100" height="32" rx="7"/>
               <text class="svg-text" x="105" y="95" text-anchor="middle">One</text>
 
-              <!-- Arrow Two -> One -->
               <line class="svg-line" x1="105" y1="140" x2="105" y2="118"/>
               <polygon class="svg-arrow-hollow" points="105,106 98,119 112,119"/>
 
-              <!-- Two -->
               <rect class="svg-box" x="55" y="140" width="100" height="32" rx="7"/>
               <text class="svg-text" x="105" y="161" text-anchor="middle">Two</text>
 
-              <!-- Arrow Three -> Two -->
               <line class="svg-line" x1="105" y1="206" x2="105" y2="184"/>
               <polygon class="svg-arrow-hollow" points="105,172 98,185 112,185"/>
 
-              <!-- Three -->
               <rect class="svg-box" x="55" y="206" width="100" height="32" rx="7"/>
               <text class="svg-text" x="105" y="227" text-anchor="middle">Three</text>
             </svg>
           </div>
 
-          <!-- SVG Tree 2: Question 12 -->
+          <!-- SVG Tree 2: Exercise 2 -->
           <div class="diagram-box">
-            <div class="diagram-caption">עץ הורשה מתפצל — שאלה 12</div>
+            <div class="diagram-caption">עץ הורשה מתפצל — תרגול 2</div>
             <svg class="diagram-svg" width="240" height="255" viewBox="0 0 240 255" role="img" aria-label="עץ הורשה: C ו-D יורשים מ-B, יורש מ-A, יורש מ-Object">
-              <!-- Object -->
               <rect class="svg-box-root" x="70" y="8" width="100" height="32" rx="7"/>
               <text class="svg-text-root" x="120" y="29" text-anchor="middle">Object</text>
 
-              <!-- Arrow A -> Object -->
               <line class="svg-line" x1="120" y1="74" x2="120" y2="52"/>
               <polygon class="svg-arrow-hollow" points="120,40 113,53 127,53"/>
 
-              <!-- A -->
               <rect class="svg-box" x="70" y="74" width="100" height="32" rx="7"/>
               <text class="svg-text" x="120" y="95" text-anchor="middle">A</text>
 
-              <!-- Arrow B -> A -->
               <line class="svg-line" x1="120" y1="140" x2="120" y2="118"/>
               <polygon class="svg-arrow-hollow" points="120,106 113,119 127,119"/>
 
-              <!-- B -->
               <rect class="svg-box" x="70" y="140" width="100" height="32" rx="7"/>
               <text class="svg-text" x="120" y="161" text-anchor="middle">B</text>
 
-              <!-- Branching lines from C and D up to B (single hollow triangle into B) -->
               <polyline class="svg-line" points="58,206 58,191 182,191 182,206"/>
               <line class="svg-line" x1="120" y1="191" x2="120" y2="184"/>
               <polygon class="svg-arrow-hollow" points="120,172 113,185 127,185"/>
 
-              <!-- C & D -->
               <rect class="svg-box" x="18" y="206" width="80" height="32" rx="7"/>
               <text class="svg-text" x="58" y="227" text-anchor="middle">C</text>
 
@@ -1037,52 +1005,96 @@
         </div>
       </div>
 
-      <div class="rule-card" data-keywords="הכלה composition aggregation יהלום מלא יהלום ריק has-a is-a מערך מחלקה מכילה">
+      <div class="rule-card" data-keywords="הכלה composition aggregation יהלום מלא יהלום ריק has-a is-a מערך מחלקה מכילה תאריך לידה Date Student Person">
         <div class="rule-title-row">
           <div class="rule-title">3. הכלה (<code>Composition</code> — <code>has-a</code>) ומקרא החצים התקני</div>
-          <span class="tag tag-exam">חובה ב-UML ובבגרות</span>
+          <span class="tag tag-design">תכנון ומודל</span>
         </div>
         <ul class="rules-list">
-          <li><strong>מהי הכלה?</strong> קשר שבו מחלקה אחת <strong>מחזיקה בתוכה כשתכונה (שדה)</strong> אובייקט או מערך של אובייקטים ממחלקה אחרת — ללא הורשה (<code>extends</code>).</li>
-          <li><strong>מבחן ההבדלה:</strong> ירושה היא <strong>"הוא סוג של..." (<code>is-a</code>)</strong> (למשל <code>Two</code> הוא סוג של <code>One</code>); הכלה היא <strong>"יש לו..." (<code>has-a</code>)</strong> (למשל למחלקת <code>Collection</code> יש מערך <code>One[]</code>, או ל-<code>Car</code> יש <code>Engine</code>).</li>
+          <li><strong>מהי הכלה?</strong> קשר שבו מחלקה אחת <strong>מחזיקה בתוכה כתכונה (שדה)</strong> אובייקט בודד או מערך של אובייקטים ממחלקה אחרת — ללא הורשה (<code>extends</code>).</li>
+          <li><strong>איך מבדילים?</strong> ירושה היא <strong>"הוא סוג של..." (<code>is-a</code>)</strong> (למשל <code>Two</code> הוא סוג של <code>One</code>); הכלה היא <strong>"יש לו..." (<code>has-a</code>)</strong> (למשל ל-<code>Student</code> יש <strong>תאריך לידה</strong> מסוג <code>Date</code>, או שלמחלקת <code>Container</code> יש מערך <code>One[]</code>).</li>
           <li><strong>סימון הכלה ב-UML:</strong> קו המחבר בין המחלקות עם <strong>יהלום מלא בצד המחלקה המכילה</strong> (Composition — הכלה חזקה).<br/>
-          <span style="color:var(--text-muted); font-size:0.88rem;">הערת דיוק: ב-UML קיים גם יהלום ריק לצבירה/הכלה חלשה (Aggregation — כשהאובייקט המוכל יכול להתקיים בנפרד ומועבר מבחוץ), אך בבגרות הסימון המרכזי להכלה הוא יהלום מלא בצד המכיל.</span></li>
+          <span style="color:var(--text-muted); font-size:0.88rem;">הערת דיוק: ב-UML קיים גם יהלום ריק לצבירה/הכלה חלשה (Aggregation — כשהאובייקט המוכל יכול להתקיים בנפרד ומועבר מבחוץ), אך בייצוג הסטנדרטי שלנו נשתמש ביהלום מלא בצד המכיל.</span></li>
         </ul>
 
-        <!-- SVG Composition Example -->
-        <div class="diagram-box" style="margin-top:10px;">
-          <div class="diagram-caption">דוגמה לשילוב הכלה + ירושה: מחלקה מכילה <code>Container</code> שמחזיקה מערך פולימורפי <code>One[]</code></div>
-          <svg class="diagram-svg" width="540" height="168" viewBox="0 0 540 168" role="img" aria-label="Container מכילה (יהלום מלא) מערך One[], ו-Two ו-Three יורשות מ-One (משולש ריק)">
-            <!-- Container (left/containing side) -->
-            <rect class="svg-box-comp" x="14" y="16" width="160" height="54" rx="8"/>
-            <text class="svg-text" x="94" y="38" text-anchor="middle">Container</text>
-            <text class="svg-label" x="94" y="57" text-anchor="middle">- arr : One[]</text>
+        <!-- Two Composition SVG Diagrams: Single Object (birthDate) + Array (Container) -->
+        <div class="grid-2" style="margin-top:10px;">
+          <!-- Diagram A: Single Object Composition (Student has-a Date birthDate) -->
+          <div class="diagram-box">
+            <div class="diagram-caption">הכלת עצם בודד: ל-<code>Student</code> יש תאריך לידה (<code>Date</code>)</div>
+            <svg class="diagram-svg" width="410" height="150" viewBox="0 0 410 150" role="img" aria-label="Student מכילה (יהלום מלא) תכונה birthDate מסוג Date">
+              <!-- Student (containing side) -->
+              <rect class="svg-box-comp" x="10" y="24" width="150" height="66" rx="8"/>
+              <text class="svg-text" x="85" y="46" text-anchor="middle">Student</text>
+              <text class="svg-label" x="85" y="64" text-anchor="middle">- name : String</text>
+              <text class="svg-label" x="85" y="80" text-anchor="middle">- birthDate : Date</text>
 
-            <!-- Composition line with FILLED DIAMOND on Container side -->
-            <polygon class="svg-diamond-filled" points="174,43 185,36 196,43 185,50"/>
-            <line class="svg-line" x1="196" y1="43" x2="322" y2="43"/>
-            <text class="svg-label" x="259" y="34" text-anchor="middle">מכילה (has-a)</text>
-            <text class="svg-label" x="308" y="57" text-anchor="middle">0..*</text>
+              <!-- Filled Diamond on Student side -->
+              <polygon class="svg-diamond-filled" points="160,57 171,50 182,57 171,64"/>
+              <line class="svg-line" x1="182" y1="57" x2="274" y2="57"/>
+              <text class="svg-label" x="228" y="47" text-anchor="middle">has-a</text>
+              <text class="svg-label" x="264" y="71" text-anchor="middle">1</text>
 
-            <!-- One -->
-            <rect class="svg-box" x="322" y="25" width="110" height="36" rx="7"/>
-            <text class="svg-text" x="377" y="48" text-anchor="middle">One</text>
+              <!-- Date (contained side) -->
+              <rect class="svg-box" x="274" y="24" width="126" height="66" rx="8"/>
+              <text class="svg-text" x="337" y="46" text-anchor="middle">Date</text>
+              <text class="svg-label" x="337" y="64" text-anchor="middle">- day, month : int</text>
+              <text class="svg-label" x="337" y="80" text-anchor="middle">- year : int</text>
 
-            <!-- Two extends One (hollow triangle) -->
-            <line class="svg-line" x1="377" y1="95" x2="377" y2="73"/>
-            <polygon class="svg-arrow-hollow" points="377,61 370,74 384,74"/>
-            <rect class="svg-box" x="322" y="95" width="110" height="32" rx="7"/>
-            <text class="svg-text" x="377" y="116" text-anchor="middle">Two</text>
+              <text class="svg-label" x="205" y="128" text-anchor="middle">יהלום מלא בצד המכיל (Student) — תאריך לידה הוא תכונה, לא אב</text>
+            </svg>
+          </div>
 
-            <!-- Three extends Two (sideways / below hint) -->
-            <line class="svg-line" x1="464" y1="111" x2="444" y2="111"/>
-            <polygon class="svg-arrow-hollow" points="432,111 445,104 445,118"/>
-            <rect class="svg-box" x="464" y="95" width="66" height="32" rx="7"/>
-            <text class="svg-text" x="497" y="116" text-anchor="middle">Three</text>
+          <!-- Diagram B: Polymorphic Array Composition (Container has-a One[]) -->
+          <div class="diagram-box">
+            <div class="diagram-caption">הכלת מערך + ירושה: <code>Container</code> מחזיקה מערך <code>One[]</code></div>
+            <svg class="diagram-svg" width="430" height="150" viewBox="0 0 430 150" role="img" aria-label="Container מכילה (יהלום מלא) מערך One[], ו-Two ו-Three יורשות מ-One (משולש ריק)">
+              <rect class="svg-box-comp" x="10" y="14" width="142" height="52" rx="8"/>
+              <text class="svg-text" x="81" y="36" text-anchor="middle">Container</text>
+              <text class="svg-label" x="81" y="54" text-anchor="middle">- arr : One[]</text>
 
-            <text class="svg-label" x="270" y="156" text-anchor="middle">יהלום מלא בצד המכיל (Container) • משולש ריק בצד האב (One / Two)</text>
-          </svg>
+              <polygon class="svg-diamond-filled" points="152,40 163,33 174,40 163,47"/>
+              <line class="svg-line" x1="174" y1="40" x2="262" y2="40"/>
+              <text class="svg-label" x="218" y="31" text-anchor="middle">has-a</text>
+              <text class="svg-label" x="248" y="54" text-anchor="middle">0..*</text>
+
+              <rect class="svg-box" x="262" y="23" width="90" height="34" rx="7"/>
+              <text class="svg-text" x="307" y="45" text-anchor="middle">One</text>
+
+              <line class="svg-line" x1="307" y1="88" x2="307" y2="69"/>
+              <polygon class="svg-arrow-hollow" points="307,57 300,70 314,70"/>
+              <rect class="svg-box" x="262" y="88" width="90" height="30" rx="7"/>
+              <text class="svg-text" x="307" y="108" text-anchor="middle">Two</text>
+
+              <line class="svg-line" x1="376" y1="103" x2="364" y2="103"/>
+              <polygon class="svg-arrow-hollow" points="352,103 364,96 364,110"/>
+              <rect class="svg-box" x="376" y="88" width="48" height="30" rx="7"/>
+              <text class="svg-text" x="400" y="108" text-anchor="middle" style="font-size:11.5px;">Three</text>
+
+              <text class="svg-label" x="215" y="138" text-anchor="middle">יהלום מלא בצד המכיל (Container) • משולש ריק בצד האב</text>
+            </svg>
+          </div>
         </div>
+
+        <details class="example-box">
+          <summary>קוד לדוגמה — מימוש הכלה של תאריך לידה (<code>Student</code> מכיל <code>Date</code>)</summary>
+          <div class="example-body">
+            <pre><code><span class="kw">public class</span> <span class="ty">Student</span> {
+    <span class="kw">private</span> <span class="ty">String</span> name;
+    <span class="kw">private</span> <span class="ty">Date</span> birthDate; <span class="cm">// הכלה (has-a): תכונה מסוג מחלקה אחרת</span>
+
+    <span class="kw">public</span> Student(<span class="ty">String</span> name, <span class="kw">int</span> day, <span class="kw">int</span> month, <span class="kw">int</span> year) {
+        <span class="kw">this</span>.name = name;
+        <span class="kw">this</span>.birthDate = <span class="kw">new</span> <span class="ty">Date</span>(day, month, year); <span class="cm">// יצירת האובייקט המוכל</span>
+    }
+
+    <span class="kw">public</span> <span class="ty">String</span> toString() {
+        <span class="kw">return</span> name + <span class="st">", נולד ב: "</span> + birthDate.toString();
+    }
+}</code></pre>
+            <p>שימו לב: <code>Student</code> <strong>אינו יורש</strong> מ-<code>Date</code> (תלמיד אינו סוג של תאריך!), אלא מחזיק אובייקט <code>Date</code> בתוכו ומפעיל את הפעולות שלו דרך התכונה <code>birthDate</code>.</p>
+          </div>
+        </details>
 
         <!-- Clean 3-Arrow Legend -->
         <div class="grid-3" style="margin-top:12px;">
@@ -1133,10 +1145,10 @@
           <li>ביצירת אובייקט בן, <strong>בנאי האב מסיים לרוץ ראשון</strong> (עד השורש <code>Object</code>) ורק אחר כך רץ גוף הבנאי של הבן.</li>
           <li>קריאה ל-<code>super(...)</code> חייבת להיות <strong>הפקודה הראשונה</strong> בבנאי של הבן.</li>
           <li><strong>קריאה סמויה:</strong> אם לא נכתב <code>super(...)</code> במפורש, Java מוסיפה אוטומטית <code>super();</code> (בנאי ריק של האב).</li>
-          <li><strong>חובת קריאה מפורשת:</strong> אם לאב <strong>אין בנאי ריק</strong> (למשל ב-<code>A</code> משאלה 12 יש רק <code>A(int i)</code>), חובה לכתוב <code>super(...)</code> עם פרמטרים מתאימים — אחרת זו <strong>שגיאת קומפילציה</strong>.</li>
+          <li><strong>חובת קריאה מפורשת:</strong> אם לאב <strong>אין בנאי ריק</strong> (למשל ב-<code>A</code> מתרגול 2 יש רק <code>A(int i)</code>), חובה לכתוב <code>super(...)</code> עם פרמטרים מתאימים — אחרת זו <strong>שגיאת קומפילציה</strong>.</li>
         </ul>
         <details class="example-box">
-          <summary>דוגמה משאלה 11 — למה <code>new Two("Run")</code> לא מגדיל <code>count</code>, אבל <code>new Three("Zoom")</code> כן?</summary>
+          <summary>דוגמה מתרגול 1 — למה <code>new Two("Run")</code> לא מגדיל <code>count</code>, אבל <code>new Three("Zoom")</code> כן?</summary>
           <div class="example-body">
             <pre><code><span class="kw">public</span> Two(<span class="ty">String</span> s)   { <span class="kw">super</span>(15); strTwo = s; } <span class="cm">// קופץ ל-One(int) -> count לא גדל</span>
 <span class="kw">public</span> Three(<span class="ty">String</span> s) { strThree = s; }          <span class="cm">// super() סמוי -> Two() -> One() -> count++ וגם strTwo="Fast"!</span></code></pre>
@@ -1164,14 +1176,14 @@
         <div class="stage-num">3</div>
         <div>
           <h2>הרשאות גישה (Access Modifiers)</h2>
-          <div class="stage-desc">מי רשאי לגשת לשדה או לפעולה — והפער בין Eclipse להנחת הבגרות</div>
+          <div class="stage-desc">מי רשאי לגשת לשדה או לפעולה — והפער בין עבודה בקובץ/חבילה אחת להפרדת מחלקות</div>
         </div>
       </div>
 
       <div class="rule-card" data-keywords="private protected public package הרשאות גישה other חבילה">
         <div class="rule-title-row">
           <div class="rule-title">6. מפת הרשאות הגישה המלאה</div>
-          <span class="tag tag-exam">דגש בגרות</span>
+          <span class="tag tag-design">כימוס והרשאות</span>
         </div>
 
         <div class="table-wrap">
@@ -1226,9 +1238,9 @@
             </p>
           </div>
           <div class="mini-box amber-top">
-            <h4><code>protected</code> ב-Eclipse מול הבגרות</h4>
+            <h4><code>protected</code>: חבילה אחת מול הפרדת מחלקות</h4>
             <p style="font-size:0.9rem;">
-              <code>protected</code> מחלחל למטה לכל הצאצאים בעץ ההורשה. ב-Eclipse כל הקבצים לרוב באותה חבילה (<code>package</code>), ולכן גם מ-<code>main</code> ניתן לגשת ל-<code>a.i</code> וזה מרגיש כמו <code>public</code>. <strong>בבגרות:</strong> חבילות לא בחומר — מניחים של-<code>main</code> אין גישה ל-<code>protected</code> (אלא אם השדה הוגדר <code>public</code>).
+              <code>protected</code> מחלחל למטה לכל הצאצאים בעץ ההורשה. כשכל הקבצים נמצאים באותה חבילה (<code>package</code>) ב-Eclipse, גם מ-<code>main</code> יש גישה ל-<code>a.i</code> וזה מרגיש כמו <code>public</code>. בהפרדת מחלקות נקייה, מניחים של-<code>main</code> אין גישה ישירה לשדות <code>protected</code>.
             </p>
           </div>
         </div>
@@ -1255,7 +1267,7 @@
           <div class="mini-box green-top">
             <h4>קריאה לפעולה (Method) — דו-שלבי (יש פולימורפיזם)</h4>
             <ul class="rules-list" style="font-size:0.9rem;">
-              <li><strong>שלב 1 — קומפילציה (לפי סוג המצביע):</strong> מחפשים החל מטיפוס המצביע ומעלה בעץ האם קיימת פעולה בחתימה מתאימה (וגם קובעים איזו גרסת <code>Overloading</code> נבחרת לפי טיפוסי המצביע של הפרמטרים!). אם לא נמצאה ← <strong>שגיאת קומפילציה</strong>.</li>
+              <li><strong>שלב 1 — קומפילציה (לפי סוג המצביע):</strong> מחפשים החל מטיפוס המצביע ומעלה בעץ האם קיימת פעולה בחתימה מתאימה (וגם קובעים איזו גרסת <code>Overloading</code> נבחרת לפי טיפוסי המצביע של הפרמטרים). אם לא נמצאה ← <strong>שגיאת קומפילציה</strong>.</li>
               <li><strong>שלב 2 — זמן ריצה (לפי אובייקט ה-<code>new</code>):</strong> מתחילים לחפש ב<strong>אובייקט ה-<code>new</code></strong> ועולים שלב-שלב בעץ. <strong>הדריסה הראשונה שמוצאים היא זו שרצה.</strong></li>
             </ul>
           </div>
@@ -1363,7 +1375,7 @@
       <div class="rule-card" data-keywords="שגיאת קומפילציה שגיאת זמן ריצה ClassCastException קריסה קו אדום אחים">
         <div class="rule-title-row">
           <div class="rule-title">10. שגיאת קומפילציה מול שגיאת זמן ריצה</div>
-          <span class="tag tag-trap">חובה להבדיל בבגרות</span>
+          <span class="tag tag-trap">הבחנה קריטית</span>
         </div>
 
         <div class="grid-2">
@@ -1381,7 +1393,7 @@
             <h4>שגיאת זמן ריצה — קורס תוך כדי הרצה</h4>
             <ul class="rules-list" style="font-size:0.9rem;">
               <li><strong><code>ClassCastException</code>:</strong> יש קשר הורשה בין המצביע לטיפוס ההמרה (לכן עבר קומפילציה), אבל בפועל אובייקט ה-<code>new</code> לא מתאים (למשל <code>One a = new One(10); Two b = (Two) a;</code> או <code>B x = new C(3); D d = (D) x;</code>).</li>
-              <li><strong>איך עונים בבגרות?</strong> משרטטים את תמונת הזיכרון והפלט <strong>עד לרגע הקריסה</strong>, ומסבירים באיזו שורה נזרקת השגיאה ומדוע.</li>
+              <li><strong>איך מנתחים מקרה כזה?</strong> משרטטים את תמונת הזיכרון והפלט <strong>עד לרגע הקריסה</strong>, ומציינים באיזו שורה נזרקת השגיאה ומדוע.</li>
             </ul>
           </div>
         </div>
@@ -1393,15 +1405,15 @@
       <div class="stage-header">
         <div class="stage-num">6</div>
         <div>
-          <h2>ארגז כלים לבגרות: UML ושרטוט תמונת זיכרון</h2>
-          <div class="stage-desc">כללי מימוש מממשק UML והפורמט המדויק לשרטוט זיכרון</div>
+          <h2>תכנון וייצוג: UML ושרטוט תמונת זיכרון</h2>
+          <div class="stage-desc">כללי תרגום ממשק UML לקוד, ושיטת העבודה המסודרת לשרטוט זיכרון</div>
         </div>
       </div>
 
       <div class="rule-card" data-keywords="UML ממשק getter setter בנאי toString private">
         <div class="rule-title-row">
           <div class="rule-title">11. כללי מימוש מממשק UML</div>
-          <span class="tag tag-exam">כללי מימוש</span>
+          <span class="tag tag-design">תכנון מחלקות</span>
         </div>
         <div class="table-wrap">
           <table>
@@ -1422,10 +1434,10 @@
         </div>
       </div>
 
-      <div class="rule-card" data-keywords="תמונת זיכרון שרטוט עצמים קופסה פלט output בגרות חץ מצביע">
+      <div class="rule-card" data-keywords="תמונת זיכרון שרטוט עצמים קופסה פלט output חץ מצביע">
         <div class="rule-title-row">
           <div class="rule-title">12. מתודולוגיה קבועה לשרטוט תמונת זיכרון (4 שלבים)</div>
-          <span class="tag tag-exam">פורמט בגרות</span>
+          <span class="tag tag-design">שיטת עבודה</span>
         </div>
 
         <ul class="rules-list">
@@ -1439,13 +1451,10 @@
         <div class="diagram-box" style="margin-top:12px;">
           <div class="diagram-caption">דוגמת שרטוט תקנית עבור <code>One a = new One(); One b = new Two("Run");</code></div>
           <svg class="diagram-svg" width="490" height="248" viewBox="0 0 490 248" role="img" aria-label="תמונת זיכרון עם שדה סטטי למעלה, חצי מצביע פתוחים וקופסאות אובייקטים">
-            <!-- Static Box -->
             <rect x="14" y="10" width="185" height="30" rx="6" fill="var(--purple-soft)" stroke="var(--purple)" stroke-dasharray="5,3" stroke-width="1.3"/>
             <text class="svg-text-root" x="26" y="29">Static: One.count = 1</text>
 
-            <!-- Row 1: <One> a -> Box One -->
             <text class="svg-ptr-text" x="18" y="84">&lt;One&gt; a</text>
-            <!-- Open simple arrow (no filled triangle) -->
             <line class="svg-line" x1="100" y1="80" x2="176" y2="80"/>
             <polyline class="svg-line" points="166,73 177,80 166,87"/>
 
@@ -1454,9 +1463,7 @@
             <text class="svg-head-text" x="287" y="72" text-anchor="middle">One</text>
             <text class="svg-field-text" x="196" y="99">number = 1</text>
 
-            <!-- Row 2: <One> b -> Box Two (showing pointer != new) -->
             <text class="svg-ptr-text" x="18" y="160">&lt;One&gt; b</text>
-            <!-- Open simple arrow (no filled triangle) -->
             <line class="svg-line" x1="100" y1="156" x2="176" y2="156"/>
             <polyline class="svg-line" points="166,149 177,156 166,163"/>
 
@@ -1468,11 +1475,9 @@
             <text class="svg-field-text" x="196" y="187">strTwo = "Run"</text>
             <text class="svg-comment-text" x="310" y="187">(מ-Two)</text>
 
-            <!-- Annotations -->
             <text class="svg-comment-text" x="404" y="140">← מחלקת ה-new</text>
             <text class="svg-comment-text" x="404" y="176">← לפי סדר ההורשה</text>
 
-            <!-- Output line -->
             <line x1="14" y1="210" x2="476" y2="210" stroke="var(--border-soft)" stroke-width="1"/>
             <text class="svg-text" x="18" y="232">Output:  1, 1  |  1, 15 Run</text>
           </svg>
@@ -1485,13 +1490,13 @@
       <div class="stage-header">
         <div class="stage-num">7</div>
         <div>
-          <h2>מאגר מקרים מקיף — 15 דוגמאות שמכסות את כל הסיכום</h2>
-          <div class="stage-desc">נסו לפתור כל מקרה בראש (קומפילציה? ריצה? פלט?) ורק אז לחצו על "בדוק תשובה"</div>
+          <h2>מאגר מקרים מקיף — 16 דוגמאות שמכסות את כל הסיכום</h2>
+          <div class="stage-desc">נסו לנתח כל מקרה בראש (קומפילציה? ריצה? פלט?) ורק אז לחצו על "בדוק תשובה"</div>
         </div>
       </div>
 
       <div class="filter-bar" id="filterBar">
-        <button class="filter-pill active" data-cat="all" type="button">הכל (15)</button>
+        <button class="filter-pill active" data-cat="all" type="button">הכל (16)</button>
         <button class="filter-pill" data-cat="ctor" type="button">בנאים ו-static</button>
         <button class="filter-pill" data-cat="poly" type="button">פולימורפיזם ודריסה</button>
         <button class="filter-pill" data-cat="overload" type="button">העמסה (Overloading)</button>
@@ -1504,18 +1509,17 @@
     </section>
 
     <footer>
-      דף סיכום כללי יסוד — ירושה, הכלה ופולימורפיזם ב-Java (שאלון שני) • מוכן לשיתוף, תרגול והדפסה
+      דף כללי היסוד — ירושה, הכלה ופולימורפיזם ב-Java • מסודר להבנה, תרגול והדפסה
     </footer>
   </div>
 
   <script>
-    // ==================== 15 COMPREHENSIVE EXAMPLES ====================
     const cases = [
       {
         num: 1,
         cat: 'ctor',
         title: 'שרשרת בנאים סמויה (super אוטומטי)',
-        source: 'שאלה 11 • Test6',
+        source: 'תרגול 1 • Test6',
         keywords: 'super בנאי סמוי Three Two One count Fast',
         code: `// count מתחיל ב-0\nThree t = new Three("Zoom");\nSystem.out.println(t);`,
         badges: [{ cls: 'badge-ok', text: '✔ קומפילציה וריצה תקינות' }],
@@ -1527,7 +1531,7 @@
         num: 2,
         cat: 'ctor',
         title: 'מלכודת static בהדפסה מאוחרת ממערך',
-        source: 'שאלה 11 • Test10',
+        source: 'תרגול 1 • Test10',
         keywords: 'static count מערך הדפסה מאוחרת משותף',
         code: `// count מתחיל ב-0\nOne[] arr = new One[3];\narr[0] = new One(1);\narr[1] = new Two("Run");\narr[2] = new Three("Zoom");\nfor (One obj : arr)\n    System.out.println(obj);`,
         badges: [{ cls: 'badge-ok', text: '✔ תקין — מלכודת static!' }],
@@ -1539,7 +1543,7 @@
         num: 3,
         cat: 'ctor',
         title: 'חסר super(...) כשאין בנאי ריק באב',
-        source: 'שאלה 12 • הרחבה',
+        source: 'תרגול 2 • הרחבה',
         keywords: 'super בנאי ריק שגיאת קומפילציה A',
         code: `// ל-A יש רק בנאי A(int i), אין A()\nclass E extends A {\n    public E() { }\n}`,
         badges: [{ cls: 'badge-err', text: '✖ שגיאת קומפילציה' }],
@@ -1551,7 +1555,7 @@
         num: 4,
         cat: 'poly',
         title: 'Upcasting + פולימורפיזם ב-toString()',
-        source: 'שאלה 11 • Test2',
+        source: 'תרגול 1 • Test2',
         keywords: 'upcasting toString new מצביע One Two',
         code: `// count מתחיל ב-0\nOne a = new Two("Fast");\nSystem.out.println(a);`,
         badges: [{ cls: 'badge-ok', text: '✔ קומפילציה וריצה תקינות' }],
@@ -1563,7 +1567,7 @@
         num: 5,
         cat: 'poly',
         title: 'דריסה (Override) + קריאה ל-super.foo(...) עם ערך אחר',
-        source: 'שאלה 12 • Tester11',
+        source: 'תרגול 2 • Tester11',
         keywords: 'override super.foo bd D B פולימורפיזם',
         code: `B b  = new B(2);  // b.i = 3\nB bd = new D(5);  // bd.i = 11 (5*2 + 1)\nSystem.out.println(bd.foo(b, 1));`,
         badges: [{ cls: 'badge-ok', text: '✔ קומפילציה וריצה תקינות' }],
@@ -1575,7 +1579,7 @@
         num: 6,
         cat: 'poly',
         title: 'שגיאת קומפילציה: הפעולה קיימת ב-new אבל לא במצביע',
-        source: 'שאלה 12 • מלכודת קלאסית',
+        source: 'תרגול 2 • מלכודת קלאסית',
         keywords: 'שגיאת קומפילציה מצביע ac A C foo',
         code: `A ac = new C(6);\nSystem.out.println(ac.foo(5));`,
         badges: [{ cls: 'badge-err', text: '✖ שגיאת קומפילציה' }],
@@ -1587,7 +1591,7 @@
         num: 7,
         cat: 'poly',
         title: 'צמצום הרשאת גישה בדריסה (שכחנו public)',
-        source: 'מלכודת בגרות ב-toString',
+        source: 'מלכודת הרשאות בדריסה',
         keywords: 'override public toString הרשאת גישה קומפילציה',
         code: `class Box {\n    String toString() { // חסרה המילה public!\n        return "Box";\n    }\n}`,
         badges: [{ cls: 'badge-err', text: '✖ שגיאת קומפילציה' }],
@@ -1599,7 +1603,7 @@
         num: 8,
         cat: 'overload',
         title: 'העמסה בין אב לבן: ((C) ac).foo(c) מדלגת על C.foo(int)',
-        source: 'שאלה 12 • Tester11',
+        source: 'תרגול 2 • Tester11',
         keywords: 'overloading העמסה אב לבן foo Object C B',
         code: `C c  = new C(3);  // c.i = 4\nA ac = new C(6);  // ac.i = 7\nSystem.out.println(((C) ac).foo(c));`,
         badges: [{ cls: 'badge-ok', text: '✔ קומפילציה וריצה תקינות' }],
@@ -1623,7 +1627,7 @@
         num: 10,
         cat: 'cast',
         title: 'Downcast שנכשל בזמן ריצה (ClassCastException)',
-        source: 'שאלה 11 • Test4',
+        source: 'תרגול 1 • Test4',
         keywords: 'downcasting ClassCastException זמן ריצה קריסה One Two',
         code: `One a = new One(10);\nTwo b = (Two) a;\nSystem.out.println(b);`,
         badges: [
@@ -1631,14 +1635,14 @@
           { cls: 'badge-err', text: '✖ קריסה בזמן ריצה' }
         ],
         output: 'ClassCastException בשורה: Two b = (Two) a;',
-        explain: 'קומפילציה: יש קשר הורשה בין One ל-Two ויש Casting מפורש ← עובר. זמן ריצה: אובייקט ה-new הוא One (ולא Two) ← קריסה! בבגרות משרטטים את a מצביע ל-One(10) ומסבירים את הקריסה.',
+        explain: 'קומפילציה: יש קשר הורשה בין One ל-Two ויש Casting מפורש ← עובר. זמן ריצה: אובייקט ה-new הוא One (ולא Two) ← קריסה! בשרטוט הזיכרון מציירים את a מצביע ל-One(10) ומסבירים את הקריסה.',
         rule: 'כלל 9 + 10: חובה לבדוק instanceof לפני Downcasting.'
       },
       {
         num: 11,
         cat: 'cast',
         title: 'השוואת מלכודת: המרת "אחים" ישירה מול המרה דרך מצביע אב',
-        source: 'שאלה 12 • קריטי להבנה',
+        source: 'תרגול 2 • קריטי להבנה',
         keywords: 'אחים C D B קומפילציה זמן ריצה ClassCastException casting',
         code: `// מקרה א':\nC c = new C(3);\nD d1 = (D) c;\n\n// מקרה ב':\nB x = new C(3);\nD d2 = (D) x;`,
         badges: [
@@ -1653,7 +1657,7 @@
         num: 12,
         cat: 'cast',
         title: 'קיצור דרך (&&) שמציל מקריסת ClassCastException',
-        source: 'שאלה 12 • Tester11',
+        source: 'תרגול 2 • Tester11',
         keywords: 'instanceof קיצור דרך short-circuit ClassCastException foo d a',
         code: `A a = new A(1);\nD d = new D(4); // d.i = 9\nSystem.out.println(d.foo(a));\n// בתוך B.foo(Object):\n// return (myObject instanceof B) && (((B) myObject).i == this.i);`,
         badges: [{ cls: 'badge-ok', text: '✔ לא קורס! מחזיר false' }],
@@ -1677,7 +1681,7 @@
         num: 14,
         cat: 'access',
         title: 'private מול other מאותה מחלקה (ומול מחלקת בן)',
-        source: 'מהשיעור המוקלט • שאלה 11',
+        source: 'מהשיעור המוקלט • תרגול 1',
         keywords: 'private other גישה אותה מחלקה בן Two One',
         code: `// בתוך One (ל-One יש private int number):\npublic boolean equalNum(One other) {\n    return this.number == other.number; // (1)\n}\n// בתוך Two extends One:\npublic int getNum() {\n    return this.number;                 // (2)\n}`,
         badges: [
@@ -1691,11 +1695,23 @@
       {
         num: 15,
         cat: 'comp',
-        title: 'הכלה + מערך פולימורפי + סדר נכון ב-instanceof',
-        source: 'שאלה 11 • Test9 + הכלה',
+        title: 'הכלת עצם בודד — תאריך לידה (Date) בתוך Student',
+        source: 'כלל 3 • הכלה (has-a)',
+        keywords: 'הכלה תאריך לידה Date Student birthDate גישה private',
+        code: `// Student מכילה (◆) תכונה private Date birthDate:\npublic boolean bornInYear(int year) {\n    return this.birthDate.getYear() == year; // דרך פעולה ציבורית של Date\n    // שים לב: this.birthDate.year יגרום לשגיאת קומפילציה אם year הוא private!\n}`,
+        badges: [{ cls: 'badge-ok', text: '✔ הכלה תקינה ושמירה על כימוס' }],
+        output: 'מחזיר true אם שנת הלידה תואמת ל-year',
+        explain: 'Student אינה יורשת מ-Date אלא מכילה אובייקט Date כתכונה (יהלום מלא בצד Student). מכיוון שמדובר בשתי מחלקות נפרדות, Student ניגשת לנתוני התאריך דרך הפעולות הציבוריות (getters) של Date.',
+        rule: 'כלל 3 + 6: הכלה של עצם בודד (has-a) וכיבוד הרשאות private.'
+      },
+      {
+        num: 16,
+        cat: 'comp',
+        title: 'הכלת מערך פולימורפי + סדר נכון ב-instanceof',
+        source: 'תרגול 1 • Test9 + הכלה',
         keywords: 'הכלה composition מערך פולימורפי instanceof סדר Three Two One',
         code: `class Registry {                // מכילה (◆) מערך One[]\n    private One[] arr;\n    public int countOnlyTwo() {\n        int c = 0;\n        for (One obj : arr) {\n            if (obj instanceof Two && !(obj instanceof Three))\n                c++;\n        }\n        return c;\n    }\n}`,
-        badges: [{ cls: 'badge-ok', text: '✔ תבנית בגרות מנצחת' }],
+        badges: [{ cls: 'badge-ok', text: '✔ תבנית עבודה מרכזית' }],
         output: 'סופר רק מופעי new Two (לא כולל Three!)',
         explain: 'Registry מכילה מערך One[] (קשר הכלה — יהלום מלא בצד Registry). מכיוון שכל Three הוא גם instanceof Two, אם רוצים לספור רק Two (בלי צאצאים) חייבים לשלול Three או לבדוק בשרשרת else-if מהבן הספציפי (Three) אל האב (One).',
         rule: 'כלל 3 + 9: הכלה של מערך פולימורפי ובדיקת instanceof מהספציפי לכללי.'
@@ -1741,7 +1757,6 @@
     }
     renderCases();
 
-    // --- Category Filtering for Stage 7 ---
     let activeCat = 'all';
     const filterPills = Array.from(document.querySelectorAll('.filter-pill'));
     const caseCards = () => Array.from(document.querySelectorAll('.case-card'));
@@ -1757,7 +1772,6 @@
       });
     });
 
-    // --- Toggle All Collapsibles (Examples + Answers) ---
     const toggleExamplesBtn = document.getElementById('toggleExamplesBtn');
     let allOpen = false;
     toggleExamplesBtn.addEventListener('click', () => {
@@ -1769,19 +1783,16 @@
       toggleExamplesBtn.classList.toggle('active', allOpen);
     });
 
-    // --- Theme Toggle ---
     const themeBtn = document.getElementById('themeBtn');
     themeBtn.addEventListener('click', () => {
       const isLight = document.body.classList.toggle('light');
       themeBtn.textContent = isLight ? 'מצב כהה' : 'מצב בהיר';
     });
 
-    // --- Print ---
     document.getElementById('printBtn').addEventListener('click', () => {
       window.print();
     });
 
-    // --- Live Search across Rules + Cases ---
     const searchInput = document.getElementById('searchInput');
     const ruleCards = Array.from(document.querySelectorAll('.rule-card'));
     const stages = Array.from(document.querySelectorAll('section.stage'));
@@ -1807,7 +1818,6 @@
       noResults.style.display = visibleCount === 0 ? 'block' : 'none';
     });
 
-    // --- Active Nav Highlight on Scroll ---
     const pills = Array.from(document.querySelectorAll('.stage-pill'));
     const observer = new IntersectionObserver(entries => {
       entries.forEach(entry => {
