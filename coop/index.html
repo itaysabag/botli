@@ -1,0 +1,1878 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>חידות סימטריה וסרטוט</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Clean Hebrew-friendly font -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;600;700&display=swap" rel="stylesheet" />
+
+  <style>
+    :root {
+      color-scheme: dark;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      font-family: 'Rubik', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+      background-color: #090e1a;
+      background-image:
+        radial-gradient(circle at 18% 12%, rgba(225, 29, 72, 0.07), transparent 42%),
+        radial-gradient(circle at 82% 88%, rgba(56, 189, 248, 0.06), transparent 45%);
+      color: #f1f5f9;
+      margin: 0;
+      min-height: 100vh;
+      overflow-x: hidden;
+      user-select: none;
+    }
+
+    /* Main interactive workspace container */
+    .workspace-shell {
+      position: relative;
+      width: 100%;
+      flex: 1;
+      min-height: 460px;
+      height: calc(100vh - 155px);
+      max-height: 760px;
+      background: #111827;
+      border: 1px solid rgba(148, 163, 184, 0.16);
+      border-radius: 1.15rem;
+      box-shadow:
+        0 24px 50px -15px rgba(0, 0, 0, 0.7),
+        inset 0 1px 0 rgba(255, 255, 255, 0.05);
+      overflow: hidden;
+    }
+
+    canvas {
+      display: block;
+      touch-action: none;
+    }
+
+    /* Compact sidebar buttons */
+    .side-btn {
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 0.15rem;
+      padding: 0.55rem 0.45rem;
+      border-radius: 0.75rem;
+      background: rgba(30, 41, 59, 0.55);
+      border: 1px solid rgba(148, 163, 184, 0.14);
+      color: #cbd5e1;
+      transition: all 0.16s ease;
+      cursor: pointer;
+    }
+
+    .side-btn:hover {
+      background: rgba(51, 65, 85, 0.7);
+      border-color: rgba(148, 163, 184, 0.32);
+      color: #ffffff;
+    }
+
+    .side-btn.active {
+      background: linear-gradient(135deg, rgba(225, 29, 72, 0.28), rgba(159, 18, 57, 0.35));
+      border-color: rgba(244, 63, 94, 0.65);
+      color: #ffffff;
+      box-shadow: 0 0 18px -4px rgba(244, 63, 94, 0.45);
+    }
+
+    .side-btn.active-draw {
+      background: linear-gradient(135deg, rgba(56, 189, 248, 0.24), rgba(2, 132, 199, 0.3));
+      border-color: rgba(56, 189, 248, 0.65);
+      color: #ffffff;
+      box-shadow: 0 0 18px -4px rgba(56, 189, 248, 0.4);
+    }
+
+    /* Toolbar pill buttons */
+    .tool-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.45rem;
+      padding: 0.55rem 1rem;
+      border-radius: 9999px;
+      font-size: 0.85rem;
+      font-weight: 500;
+      background: #1e293b;
+      color: #cbd5e1;
+      border: 1px solid rgba(148, 163, 184, 0.2);
+      transition: all 0.15s ease;
+      cursor: pointer;
+    }
+
+    .tool-btn:hover {
+      background: #273549;
+      color: #ffffff;
+      border-color: rgba(148, 163, 184, 0.38);
+    }
+
+    .tool-btn.active-pen {
+      background: rgba(225, 29, 72, 0.22);
+      border-color: rgba(244, 63, 94, 0.75);
+      color: #ffe4e6;
+      box-shadow: 0 0 14px -3px rgba(244, 63, 94, 0.45);
+    }
+
+    .tool-btn.active-eraser {
+      background: rgba(56, 189, 248, 0.2);
+      border-color: rgba(56, 189, 248, 0.75);
+      color: #e0f2fe;
+      box-shadow: 0 0 14px -3px rgba(56, 189, 248, 0.4);
+    }
+
+    .tool-btn.danger-btn:hover {
+      background: rgba(185, 28, 28, 0.35);
+      border-color: rgba(248, 113, 113, 0.55);
+      color: #fecaca;
+    }
+
+    /* Segmented control for symmetry guides */
+    .seg-btn {
+      padding: 0.35rem 0.65rem;
+      border-radius: 0.5rem;
+      font-size: 0.78rem;
+      font-weight: 500;
+      color: #94a3b8;
+      transition: all 0.15s ease;
+      cursor: pointer;
+    }
+
+    .seg-btn:hover {
+      color: #e2e8f0;
+    }
+
+    .seg-btn.active {
+      background: #334155;
+      color: #f8fafc;
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.35);
+    }
+
+    /* Crisp white drawing board inside dark workspace */
+    .draw-board-frame {
+      position: relative;
+      width: min(92%, 560px);
+      aspect-ratio: 1 / 1;
+      background: #fafafa;
+      border-radius: 1rem;
+      box-shadow:
+        0 20px 45px -10px rgba(0, 0, 0, 0.65),
+        0 0 0 1px rgba(255, 255, 255, 0.12);
+      overflow: hidden;
+    }
+
+    .draw-board-frame canvas {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+    }
+
+    /* Eraser cursor preview */
+    #eraserCursor {
+      position: absolute;
+      pointer-events: none;
+      border: 2px solid rgba(15, 23, 42, 0.75);
+      background: rgba(255, 255, 255, 0.35);
+      border-radius: 50%;
+      transform: translate(-50%, -50%);
+      display: none;
+      z-index: 20;
+      box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.8);
+    }
+  </style>
+</head>
+<body class="p-3 sm:p-4 flex justify-center">
+
+  <!-- Main App Layout: Right Sidebar + Workspace -->
+  <div class="w-full max-w-6xl flex flex-col md:flex-row gap-3 sm:gap-4 items-stretch">
+
+    <!-- Compact Right-Hand Sidebar Menu (first in RTL flex-row = right side) -->
+    <aside class="w-full md:w-28 shrink-0 bg-slate-900/80 border border-slate-800/90 rounded-2xl p-2.5 flex flex-row md:flex-col gap-3 shadow-xl backdrop-blur-sm">
+
+      <!-- Section 1: Symmetry -->
+      <div class="flex-1 md:flex-none flex flex-col gap-1.5">
+        <div class="text-[11px] font-semibold text-slate-400 text-center tracking-wide pb-0.5 border-b border-slate-800">
+          סימטריה
+        </div>
+        <div class="grid grid-cols-3 md:grid-cols-1 gap-1.5">
+          <button class="side-btn active" data-puzzle="1" title="חידה 1: YES">
+            <span class="text-base font-bold leading-none">1</span>
+            <span class="text-[11px] opacity-85">YES</span>
+          </button>
+          <button class="side-btn" data-puzzle="2" title="חידה 2: צורות מתכת">
+            <span class="text-base font-bold leading-none">2</span>
+            <span class="text-[11px] opacity-85">צורות מתכת</span>
+          </button>
+          <button class="side-btn" data-puzzle="3" title="חידה 3: מדרגות">
+            <span class="text-base font-bold leading-none">3</span>
+            <span class="text-[11px] opacity-85">מדרגות</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Divider -->
+      <div class="w-px md:w-full h-auto md:h-px bg-slate-800/90"></div>
+
+      <!-- Section 2: Drawing -->
+      <div class="flex-1 md:flex-none flex flex-col gap-1.5">
+        <div class="text-[11px] font-semibold text-slate-400 text-center tracking-wide pb-0.5 border-b border-slate-800">
+          סרטוט
+        </div>
+        <div class="grid grid-cols-2 md:grid-cols-1 gap-1.5">
+          <button class="side-btn" data-puzzle="4" title="חידה 4: שני ריבועים">
+            <span class="text-base font-bold leading-none">4</span>
+            <span class="text-[11px] opacity-85">שני ריבועים</span>
+          </button>
+          <button class="side-btn" data-puzzle="5" title="חידה 5: חיבור אותיות">
+            <span class="text-base font-bold leading-none">5</span>
+            <span class="text-[11px] opacity-85">חיבור אותיות</span>
+          </button>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Main Content Column -->
+    <main class="flex-1 flex flex-col gap-3 min-w-0">
+
+      <!-- Header -->
+      <header class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 px-1">
+        <div>
+          <h1 id="puzzleTitle" class="text-lg sm:text-xl font-bold text-slate-100 flex items-center gap-2">
+            <span id="titleDot" class="inline-block w-2.5 h-2.5 rounded-full bg-rose-500 shadow-[0_0_10px_rgba(244,63,94,0.8)]"></span>
+            <span id="titleText">חידה 1 — YES</span>
+          </h1>
+          <p id="puzzlePrompt" class="text-xs sm:text-sm text-slate-400 mt-0.5">
+            סדרו את שלוש האותיות ליצירת צורה סימטרית (גררו, סובבו והפכו בחופשיות)
+          </p>
+        </div>
+      </header>
+
+      <!-- Workspace Shell -->
+      <section class="workspace-shell flex items-center justify-center">
+
+        <!-- MODE A: Symmetry Freeform Canvas (Puzzles 1 & 2) -->
+        <div id="symmetryView" class="w-full h-full relative">
+          <canvas id="symCanvas" class="w-full h-full"></canvas>
+        </div>
+
+        <!-- MODE B: Drawing Board View (Puzzles 3 & 4) -->
+        <div id="drawingView" class="w-full h-full hidden flex-col items-center justify-center p-4">
+          <div id="drawBoardFrame" class="draw-board-frame">
+            <!-- Bottom non-editable diagram layer -->
+            <canvas id="diagramCanvas"></canvas>
+            <!-- Top interactive red-ink layer -->
+            <canvas id="inkCanvas"></canvas>
+            <!-- Circular eraser preview -->
+            <div id="eraserCursor"></div>
+          </div>
+        </div>
+
+      </section>
+
+      <!-- Bottom Controls Bar: SYMMETRY MODE -->
+      <section id="symmetryControls" class="flex flex-wrap items-center justify-between gap-3 bg-slate-900/75 border border-slate-800/90 rounded-2xl px-4 py-2.5 shadow-lg">
+        <div class="flex items-center gap-2 flex-wrap">
+          <span class="text-xs text-slate-400 font-medium">קו עזר לסימטריה:</span>
+          <div class="inline-flex bg-slate-950/75 p-1 rounded-xl border border-slate-800" role="group">
+            <button class="seg-btn active" data-guide="none">ללא</button>
+            <button class="seg-btn" data-guide="vertical">אנכי</button>
+            <button class="seg-btn" data-guide="horizontal">אופקי</button>
+            <button class="seg-btn" data-guide="both">שניהם</button>
+          </div>
+        </div>
+
+        <button id="btnResetSym" class="tool-btn danger-btn">
+          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/>
+            <path d="M3 3v5h5"/>
+          </svg>
+          <span>איפוס</span>
+        </button>
+      </section>
+
+      <!-- Bottom Controls Bar: DRAWING MODE (ONLY 3 buttons) -->
+      <section id="drawingControls" class="hidden items-center justify-center gap-2.5 sm:gap-3 bg-slate-900/75 border border-slate-800/90 rounded-2xl px-4 py-2.5 shadow-lg flex-wrap">
+        <!-- 1. Freehand Red Pen -->
+        <button id="btnToolPen" class="tool-btn active-pen">
+          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M17 3a2.85 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"/>
+          </svg>
+          <span>קו חופשי</span>
+        </button>
+
+        <!-- 2. Partial Line Eraser -->
+        <button id="btnToolEraser" class="tool-btn">
+          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="m7 21-4.3-4.3c-1-1-1-2.5 0-3.4l9.6-9.6c1-1 2.5-1 3.4 0l5.6 5.6c1 1 1 2.5 0 3.4L13 21"/>
+            <path d="M22 21H7"/>
+            <path d="m5 11 9 9"/>
+          </svg>
+          <span>מחק</span>
+        </button>
+
+        <!-- 3. Clear Screen -->
+        <button id="btnClearDraw" class="tool-btn danger-btn">
+          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M3 6h18"/>
+            <path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/>
+            <path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/>
+          </svg>
+          <span>ניקוי מסך</span>
+        </button>
+      </section>
+
+    </main>
+  </div>
+
+  <script>
+    /**
+     * חידות סימטריה וסרטוט
+     * -------------------------------------------------------------------------
+     * Puzzles 1 & 2: Free-movement Symmetry Puzzles with exact SAT collision
+     *                detection, smooth edge sliding, corner rotate/flip handles,
+     *                and click-on-background deselection.
+     * Puzzles 3 & 4: Crisp 2-layer Drawing Puzzles (fixed diagram + red ink)
+     *                with freehand pen, partial eraser, clear screen, and
+     *                per-puzzle state preservation.
+     */
+    (function () {
+      'use strict';
+
+      // =======================================================================
+      // 1. PUZZLE METADATA & NAVIGATION STATE
+      // =======================================================================
+      const PUZZLE_META = {
+        1: {
+          type: 'symmetry',
+          title: 'חידה 1 — YES',
+          prompt: 'סדרו את שלוש האותיות ליצירת צורה סימטרית (גררו, סובבו והפכו בחופשיות)'
+        },
+        2: {
+          type: 'symmetry',
+          title: 'חידה 2 — צורות מתכת',
+          prompt: 'חברו את שני חלקי המתכת ליצירת צורה סימטרית (גררו, סובבו והפכו בחופשיות)'
+        },
+        3: {
+          type: 'symmetry',
+          title: 'חידה 3 — מדרגות',
+          prompt: 'חברו את שלושת חלקי המתכת המדורגים ליצירת צורה סימטרית (גררו, סובבו והפכו בחופשיות)'
+        },
+        4: {
+          type: 'drawing',
+          title: 'חידה 4 — שני ריבועים',
+          prompt: 'סרטטו שני ריבועים כך שלכל דמות יהיה שטח משלה'
+        },
+        5: {
+          type: 'drawing',
+          title: 'חידה 5 — חיבור אותיות',
+          prompt: 'חברו כל זוג אותיות זהות (A-A, B-B, C-C) בלי שהקווים ייחתכו או ייצאו מהמסגרת'
+        }
+      };
+
+      let activePuzzleId = 1;
+
+      // DOM References
+      const sideButtons = document.querySelectorAll('.side-btn');
+      const titleDot = document.getElementById('titleDot');
+      const titleText = document.getElementById('titleText');
+      const puzzlePrompt = document.getElementById('puzzlePrompt');
+
+      const symmetryView = document.getElementById('symmetryView');
+      const drawingView = document.getElementById('drawingView');
+      const symmetryControls = document.getElementById('symmetryControls');
+      const drawingControls = document.getElementById('drawingControls');
+
+      // =======================================================================
+      // 2. SYMMETRY ENGINE (PUZZLES 1 & 2)
+      // =======================================================================
+      const symCanvas = document.getElementById('symCanvas');
+      const symCtx = symCanvas.getContext('2d');
+      const guideButtons = document.querySelectorAll('.seg-btn');
+      const btnResetSym = document.getElementById('btnResetSym');
+
+      let symWidth = 800;
+      let symHeight = 520;
+      let symDpr = window.devicePixelRatio || 1;
+      let symGuideMode = 'none'; // 'none' | 'vertical' | 'horizontal' | 'both'
+
+      // Per-puzzle piece arrays (preserved on switch)
+      const symStates = {
+        1: null,
+        2: null,
+        3: null
+      };
+
+      let selectedPieceId = null;
+      let interaction = null; // { mode: 'drag'|'rotate', piece, pointerId, ... }
+      let flashCollisionUntil = 0;
+
+      const HANDLE_RADIUS = 15;
+      const HANDLE_HIT_RADIUS = 22;
+
+      /**
+       * Helper: build a convex rectangle polygon
+       */
+      function rectPoly(x, y, w, h) {
+        return [
+          { x: x, y: y },
+          { x: x + w, y: y },
+          { x: x + w, y: y + h },
+          { x: x, y: y + h }
+        ];
+      }
+
+      /**
+       * Build Puzzle 1 (YES):
+       * All three letters share exact 3x5 grid units (u = 46px) so Y, E, S have
+       * identical height, width, and stroke thickness.
+       */
+      function createYesPieces(w, h) {
+        const u = Math.max(32, Math.min(46, Math.floor(Math.min(w / 14, h / 8))));
+        const cx = w / 2;
+        const cy = h / 2;
+        const spacing = u * 4.1;
+        const ox = -1.5 * u;
+        const oy = -2.5 * u;
+
+        // Convex decompositions for exact SAT collision detection
+        const yPolys = [
+          rectPoly(ox + 0 * u, oy + 0 * u, 1 * u, 2 * u),
+          rectPoly(ox + 2 * u, oy + 0 * u, 1 * u, 2 * u),
+          rectPoly(ox + 0 * u, oy + 1 * u, 3 * u, 1 * u),
+          rectPoly(ox + 1 * u, oy + 1 * u, 1 * u, 4 * u)
+        ];
+
+        const ePolys = [
+          rectPoly(ox + 0 * u, oy + 0 * u, 1 * u, 5 * u),
+          rectPoly(ox + 0 * u, oy + 0 * u, 3 * u, 1 * u),
+          rectPoly(ox + 0 * u, oy + 2 * u, 3 * u, 1 * u),
+          rectPoly(ox + 0 * u, oy + 4 * u, 3 * u, 1 * u)
+        ];
+
+        const sPolys = [
+          rectPoly(ox + 0 * u, oy + 0 * u, 3 * u, 1 * u),
+          rectPoly(ox + 0 * u, oy + 0 * u, 1 * u, 3 * u),
+          rectPoly(ox + 0 * u, oy + 2 * u, 3 * u, 1 * u),
+          rectPoly(ox + 2 * u, oy + 2 * u, 1 * u, 3 * u),
+          rectPoly(ox + 0 * u, oy + 4 * u, 3 * u, 1 * u)
+        ];
+
+        // Single clean outer outlines (no internal rectangle seams or boxes)
+        const toOutline = (pts) => pts.map(([gx, gy]) => ({ x: ox + gx * u, y: oy + gy * u }));
+
+        const yOutline = toOutline([
+          [0, 0], [1, 0], [1, 1], [2, 1], [2, 0], [3, 0],
+          [3, 2], [2, 2], [2, 5], [1, 5], [1, 2], [0, 2]
+        ]);
+
+        const eOutline = toOutline([
+          [0, 0], [3, 0], [3, 1], [1, 1], [1, 2], [3, 2],
+          [3, 3], [1, 3], [1, 4], [3, 4], [3, 5], [0, 5]
+        ]);
+
+        const sOutline = toOutline([
+          [0, 0], [3, 0], [3, 1], [1, 1], [1, 2], [3, 2],
+          [3, 5], [0, 5], [0, 4], [2, 4], [2, 3], [0, 3]
+        ]);
+
+        const makeHandleCorners = () => ({
+          rotate: { x: 1.5 * u + 16, y: -2.5 * u - 16 },
+          flip: { x: -1.5 * u - 16, y: -2.5 * u - 16 }
+        });
+
+        return [
+          {
+            id: 'Y',
+            style: 'red',
+            x: cx - spacing,
+            y: cy,
+            angle: 0,
+            flipX: false,
+            convexPolys: yPolys,
+            outline: yOutline,
+            handles: makeHandleCorners()
+          },
+          {
+            id: 'E',
+            style: 'red',
+            x: cx,
+            y: cy,
+            angle: 0,
+            flipX: false,
+            convexPolys: ePolys,
+            outline: eOutline,
+            handles: makeHandleCorners()
+          },
+          {
+            id: 'S',
+            style: 'red',
+            x: cx + spacing,
+            y: cy,
+            angle: 0,
+            flipX: false,
+            convexPolys: sPolys,
+            outline: sOutline,
+            handles: makeHandleCorners()
+          }
+        ];
+      }
+
+      /**
+       * Build Puzzle 2 (צורות מתכת):
+       * Exact integer-grid proportions (unit s):
+       * - Piece 1 ("9"): 2s x 2s square with circular hole + s x 2s stem (total 2s x 4s)
+       * - Piece 2: 2s x 3s notched piece whose 2s x s bar matches the stem identically
+       *   and whose tilted square forms a perfectly flat, vertical-sided torso.
+       */
+      function createMetalPieces(w, h) {
+        const cx = w / 2;
+        const cy = h / 2;
+        const s = Math.max(42, Math.min(62, Math.floor(Math.min(w / 10, h / 6.5))));
+
+        // Piece 1: "9" shape with circular hole centered in the top 2s x 2s square
+        const p1Polys = [
+          rectPoly(-s, -2 * s, 2 * s, 2 * s),
+          rectPoly(0, 0, s, 2 * s)
+        ];
+        const p1Outline = [
+          { x: -s, y: -2 * s },
+          { x: s, y: -2 * s },
+          { x: s, y: 2 * s },
+          { x: 0, y: 2 * s },
+          { x: 0, y: 0 },
+          { x: -s, y: 0 }
+        ];
+
+        // Piece 2: 7-vertex notched metal piece (convex decomposition into 3 polygons)
+        const p2Polys = [
+          [
+            { x: -s, y: -0.5 * s },
+            { x: 0, y: -1.5 * s },
+            { x: s, y: -0.5 * s },
+            { x: 0, y: 0.5 * s }
+          ],
+          [
+            { x: -s, y: -0.5 * s },
+            { x: 0, y: 0.5 * s },
+            { x: -s, y: 0.5 * s }
+          ],
+          rectPoly(-s, 0.5 * s, 2 * s, s)
+        ];
+        const p2Outline = [
+          { x: 0, y: -1.5 * s },
+          { x: s, y: -0.5 * s },
+          { x: 0, y: 0.5 * s },
+          { x: s, y: 0.5 * s },
+          { x: s, y: 1.5 * s },
+          { x: -s, y: 1.5 * s },
+          { x: -s, y: -0.5 * s }
+        ];
+
+        return [
+          {
+            id: 'metal-9',
+            style: 'metal',
+            x: cx - s * 1.9,
+            y: cy,
+            angle: 0,
+            flipX: false,
+            convexPolys: p1Polys,
+            outline: p1Outline,
+            hole: { cx: 0, cy: -s, r: s * 0.65 },
+            handles: {
+              rotate: { x: s + 18, y: -2 * s - 16 },
+              flip: { x: -s - 18, y: -2 * s - 16 }
+            }
+          },
+          {
+            id: 'metal-notch',
+            style: 'metal',
+            x: cx + s * 1.9,
+            y: cy,
+            angle: 0,
+            flipX: false,
+            convexPolys: p2Polys,
+            outline: p2Outline,
+            handles: {
+              rotate: { x: s + 18, y: -1.5 * s - 16 },
+              flip: { x: -s - 18, y: -1.5 * s - 16 }
+            }
+          }
+        ];
+      }
+
+      /**
+       * Build Puzzle 3 (מדרגות — 3 metallic stepped polyomino pieces):
+       * - Big stepped trapezoid: 7x3 units (columns: 1, 2, 3, 3, 3, 2, 1)
+       * - Small interlocking piece: 3x4 units (rows: ..#, ###, .##, ..#)
+       * - 5-step staircase: 5x5 units with 1x1 notch at bottom-right corner
+       */
+      function createStairsPieces(w, h) {
+        const cx = w / 2;
+        const cy = h / 2;
+        const u = Math.max(20, Math.min(32, Math.floor(Math.min(w / 14, h / 11))));
+
+        // Piece 1: Big 7x3 stepped trapezoid (rows: width 3, 5, 7)
+        const aOx = -3.5 * u;
+        const aOy = -1.5 * u;
+        const aPolys = [
+          rectPoly(aOx + 2 * u, aOy + 0 * u, 3 * u, 1 * u),
+          rectPoly(aOx + 1 * u, aOy + 1 * u, 5 * u, 1 * u),
+          rectPoly(aOx + 0 * u, aOy + 2 * u, 7 * u, 1 * u)
+        ];
+        const aOutline = [
+          [2, 0], [5, 0], [5, 1], [6, 1], [6, 2], [7, 2],
+          [7, 3], [0, 3], [0, 2], [1, 2], [1, 1], [2, 1]
+        ].map(([gx, gy]) => ({ x: aOx + gx * u, y: aOy + gy * u }));
+
+        // Piece 2: Small 3x4 interlocking piece (rows: ..#, ###, .##, ..#)
+        const bOx = -1.5 * u;
+        const bOy = -2 * u;
+        const bPolys = [
+          rectPoly(bOx + 2 * u, bOy + 0 * u, 1 * u, 1 * u),
+          rectPoly(bOx + 0 * u, bOy + 1 * u, 3 * u, 1 * u),
+          rectPoly(bOx + 1 * u, bOy + 2 * u, 2 * u, 1 * u),
+          rectPoly(bOx + 2 * u, bOy + 3 * u, 1 * u, 1 * u)
+        ];
+        const bOutline = [
+          [2, 0], [3, 0], [3, 4], [2, 4], [2, 3],
+          [1, 3], [1, 2], [0, 2], [0, 1], [2, 1]
+        ].map(([gx, gy]) => ({ x: bOx + gx * u, y: bOy + gy * u }));
+
+        // Piece 3: 5x5 staircase piece (5 steps) with 1x1 notch at the bottom-right corner
+        const cOx = -2.5 * u;
+        const cOy = -2.5 * u;
+        const cPolys = [
+          rectPoly(cOx + 4 * u, cOy + 0 * u, 1 * u, 1 * u),
+          rectPoly(cOx + 3 * u, cOy + 1 * u, 2 * u, 1 * u),
+          rectPoly(cOx + 2 * u, cOy + 2 * u, 3 * u, 1 * u),
+          rectPoly(cOx + 1 * u, cOy + 3 * u, 4 * u, 1 * u),
+          rectPoly(cOx + 0 * u, cOy + 4 * u, 4 * u, 1 * u)
+        ];
+        const cOutline = [
+          [4, 0], [5, 0], [5, 4], [4, 4], [4, 5], [0, 5],
+          [0, 4], [1, 4], [1, 3], [2, 3], [2, 2], [3, 2],
+          [3, 1], [4, 1]
+        ].map(([gx, gy]) => ({ x: cOx + gx * u, y: cOy + gy * u }));
+
+        return [
+          {
+            id: 'stairs-big',
+            style: 'metal',
+            x: cx - u * 2.2,
+            y: cy - u * 2.3,
+            angle: 0,
+            flipX: false,
+            convexPolys: aPolys,
+            outline: aOutline,
+            handles: {
+              rotate: { x: 3.5 * u + 16, y: -1.5 * u - 16 },
+              flip: { x: -3.5 * u - 16, y: -1.5 * u - 16 }
+            }
+          },
+          {
+            id: 'stairs-small',
+            style: 'metal',
+            x: cx + u * 3.8,
+            y: cy - u * 1.8,
+            angle: 0,
+            flipX: false,
+            convexPolys: bPolys,
+            outline: bOutline,
+            handles: {
+              rotate: { x: 1.5 * u + 16, y: -2 * u - 16 },
+              flip: { x: -1.5 * u - 16, y: -2 * u - 16 }
+            }
+          },
+          {
+            id: 'stairs-5x5',
+            style: 'metal',
+            x: cx - u * 0.8,
+            y: cy + u * 2.3,
+            angle: 0,
+            flipX: false,
+            convexPolys: cPolys,
+            outline: cOutline,
+            handles: {
+              rotate: { x: 2.5 * u + 16, y: -2.5 * u - 16 },
+              flip: { x: -2.5 * u - 16, y: -2.5 * u - 16 }
+            }
+          }
+        ];
+      }
+
+      function createSymPiecesFor(id, w, h) {
+        if (id === 1) return createYesPieces(w, h);
+        if (id === 2) return createMetalPieces(w, h);
+        return createStairsPieces(w, h);
+      }
+
+      function getCurrentSymPieces() {
+        if (!symStates[activePuzzleId]) {
+          symStates[activePuzzleId] = createSymPiecesFor(activePuzzleId, symWidth, symHeight);
+        }
+        return symStates[activePuzzleId];
+      }
+
+      // -----------------------------------------------------------------------
+      // Geometry, Transforms & SAT Collision Detection
+      // -----------------------------------------------------------------------
+      function localToWorld(pt, piece) {
+        const lx = piece.flipX ? -pt.x : pt.x;
+        const ly = pt.y;
+        const c = Math.cos(piece.angle);
+        const s = Math.sin(piece.angle);
+        return {
+          x: piece.x + lx * c - ly * s,
+          y: piece.y + lx * s + ly * c
+        };
+      }
+
+      function worldToLocal(pt, piece) {
+        const dx = pt.x - piece.x;
+        const dy = pt.y - piece.y;
+        const c = Math.cos(-piece.angle);
+        const s = Math.sin(-piece.angle);
+        const rx = dx * c - dy * s;
+        const ry = dx * s + dy * c;
+        return {
+          x: piece.flipX ? -rx : rx,
+          y: ry
+        };
+      }
+
+      function getWorldPolys(piece) {
+        return piece.convexPolys.map((poly) => poly.map((pt) => localToWorld(pt, piece)));
+      }
+
+      function getPieceAABB(worldPolys) {
+        let minX = Infinity, minY = Infinity, maxX = -Infinity, maxY = -Infinity;
+        for (let i = 0; i < worldPolys.length; i++) {
+          const poly = worldPolys[i];
+          for (let j = 0; j < poly.length; j++) {
+            const p = poly[j];
+            if (p.x < minX) minX = p.x;
+            if (p.y < minY) minY = p.y;
+            if (p.x > maxX) maxX = p.x;
+            if (p.y > maxY) maxY = p.y;
+          }
+        }
+        return { minX, minY, maxX, maxY };
+      }
+
+      /**
+       * Separating Axis Theorem (SAT) for two convex polygons.
+       * Uses a small tolerance (eps) so flush edges can slide cleanly.
+       */
+      function convexPolysOverlap(polyA, polyB, eps = 0.45) {
+        const polys = [polyA, polyB];
+        for (let p = 0; p < 2; p++) {
+          const poly = polys[p];
+          for (let i = 0; i < poly.length; i++) {
+            const p1 = poly[i];
+            const p2 = poly[(i + 1) % poly.length];
+            const edgeX = p2.x - p1.x;
+            const edgeY = p2.y - p1.y;
+            const len = Math.hypot(edgeX, edgeY);
+            if (len < 1e-6) continue;
+
+            const nx = -edgeY / len;
+            const ny = edgeX / len;
+
+            let minA = Infinity, maxA = -Infinity;
+            for (let k = 0; k < polyA.length; k++) {
+              const proj = polyA[k].x * nx + polyA[k].y * ny;
+              if (proj < minA) minA = proj;
+              if (proj > maxA) maxA = proj;
+            }
+
+            let minB = Infinity, maxB = -Infinity;
+            for (let k = 0; k < polyB.length; k++) {
+              const proj = polyB[k].x * nx + polyB[k].y * ny;
+              if (proj < minB) minB = proj;
+              if (proj > maxB) maxB = proj;
+            }
+
+            if (maxA - eps <= minB || maxB - eps <= minA) {
+              return false;
+            }
+          }
+        }
+        return true;
+      }
+
+      function piecesOverlap(pieceA, pieceB) {
+        const polysA = getWorldPolys(pieceA);
+        const polysB = getWorldPolys(pieceB);
+
+        const boxA = getPieceAABB(polysA);
+        const boxB = getPieceAABB(polysB);
+        if (boxA.maxX < boxB.minX || boxB.maxX < boxA.minX || boxA.maxY < boxB.minY || boxB.maxY < boxA.minY) {
+          return false;
+        }
+
+        for (let i = 0; i < polysA.length; i++) {
+          for (let j = 0; j < polysB.length; j++) {
+            if (convexPolysOverlap(polysA[i], polysB[j])) {
+              return true;
+            }
+          }
+        }
+        return false;
+      }
+
+      function isWithinBounds(piece) {
+        const margin = 12;
+        const polys = getWorldPolys(piece);
+        const box = getPieceAABB(polys);
+        return (
+          box.minX >= margin &&
+          box.minY >= margin &&
+          box.maxX <= symWidth - margin &&
+          box.maxY <= symHeight - margin
+        );
+      }
+
+      function hasAnyCollision(piece, allPieces) {
+        if (!isWithinBounds(piece)) return true;
+        for (let i = 0; i < allPieces.length; i++) {
+          const other = allPieces[i];
+          if (other.id === piece.id) continue;
+          if (piecesOverlap(piece, other)) return true;
+        }
+        return false;
+      }
+
+      /**
+       * Point-in-polygon (ray casting) in local coordinates for accurate hit testing
+       */
+      function pointInPolygon(pt, poly) {
+        let inside = false;
+        for (let i = 0, j = poly.length - 1; i < poly.length; j = i++) {
+          const xi = poly[i].x, yi = poly[i].y;
+          const xj = poly[j].x, yj = poly[j].y;
+          const intersect =
+            yi > pt.y !== yj > pt.y &&
+            pt.x < ((xj - xi) * (pt.y - yi)) / (yj - yi + 1e-9) + xi;
+          if (intersect) inside = !inside;
+        }
+        return inside;
+      }
+
+      function hitTestPiece(worldPt, piece) {
+        const localPt = worldToLocal(worldPt, piece);
+        // If piece has a circular hole, clicks inside the hole pass through
+        if (piece.hole) {
+          const d = Math.hypot(localPt.x - piece.hole.cx, localPt.y - piece.hole.cy);
+          if (d < piece.hole.r) return false;
+        }
+        return pointInPolygon(localPt, piece.outline);
+      }
+
+      function getHandleWorldPositions(piece) {
+        // Keep rotate handle on visual top-right and flip handle on visual top-left
+        const rLocal = { x: Math.abs(piece.handles.rotate.x), y: piece.handles.rotate.y };
+        const fLocal = { x: -Math.abs(piece.handles.flip.x), y: piece.handles.flip.y };
+        const c = Math.cos(piece.angle);
+        const s = Math.sin(piece.angle);
+        return {
+          rotate: {
+            x: piece.x + rLocal.x * c - rLocal.y * s,
+            y: piece.y + rLocal.x * s + rLocal.y * c
+          },
+          flip: {
+            x: piece.x + fLocal.x * c - fLocal.y * s,
+            y: piece.y + fLocal.x * s + fLocal.y * c
+          }
+        };
+      }
+
+      /**
+       * Smooth collision-aware translation:
+       * 1. Try direct move.
+       * 2. If blocked, binary-search to exact contact point along (dx, dy).
+       * 3. Attempt sliding along multiple candidate directions (X, Y, and ±45°/±22.5°/±67.5°
+       *    relative to movement) so pieces glide effortlessly along straight & diagonal edges.
+       */
+      function tryMovePiece(piece, targetX, targetY, allPieces) {
+        const origX = piece.x;
+        const origY = piece.y;
+        const dx = targetX - origX;
+        const dy = targetY - origY;
+        const dist = Math.hypot(dx, dy);
+        if (dist < 0.05) return true;
+
+        // Direct attempt if step is small
+        if (dist <= 10) {
+          piece.x = targetX;
+          piece.y = targetY;
+          if (!hasAnyCollision(piece, allPieces)) return true;
+          piece.x = origX;
+          piece.y = origY;
+        }
+
+        // Stepped movement to prevent tunneling through thin shapes
+        const steps = Math.max(1, Math.ceil(dist / 8));
+        let curX = origX;
+        let curY = origY;
+        let blocked = false;
+
+        for (let s = 1; s <= steps; s++) {
+          const nextX = origX + (dx * s) / steps;
+          const nextY = origY + (dy * s) / steps;
+          piece.x = nextX;
+          piece.y = nextY;
+          if (!hasAnyCollision(piece, allPieces)) {
+            curX = nextX;
+            curY = nextY;
+          } else {
+            // Binary search from (curX, curY) to (nextX, nextY)
+            let lo = 0, hi = 1;
+            for (let b = 0; b < 7; b++) {
+              const mid = (lo + hi) / 2;
+              piece.x = curX + (nextX - curX) * mid;
+              piece.y = curY + (nextY - curY) * mid;
+              if (!hasAnyCollision(piece, allPieces)) {
+                lo = mid;
+              } else {
+                hi = mid;
+              }
+            }
+            curX = curX + (nextX - curX) * lo;
+            curY = curY + (nextY - curY) * lo;
+            piece.x = curX;
+            piece.y = curY;
+            blocked = true;
+            break;
+          }
+        }
+
+        if (!blocked) return true;
+
+        // Remaining vector after contact -> try sliding along axes and diagonal tangents
+        const remX = targetX - curX;
+        const remY = targetY - curY;
+        const remLen = Math.hypot(remX, remY);
+        if (remLen < 0.3) return false;
+
+        const baseAngle = Math.atan2(remY, remX);
+        const slideCandidates = [
+          { vx: remX, vy: 0 },
+          { vx: 0, vy: remY },
+          { vx: Math.cos(baseAngle + Math.PI / 4) * remLen * 0.7, vy: Math.sin(baseAngle + Math.PI / 4) * remLen * 0.7 },
+          { vx: Math.cos(baseAngle - Math.PI / 4) * remLen * 0.7, vy: Math.sin(baseAngle - Math.PI / 4) * remLen * 0.7 },
+          { vx: Math.cos(baseAngle + Math.PI / 3) * remLen * 0.55, vy: Math.sin(baseAngle + Math.PI / 3) * remLen * 0.55 },
+          { vx: Math.cos(baseAngle - Math.PI / 3) * remLen * 0.55, vy: Math.sin(baseAngle - Math.PI / 3) * remLen * 0.55 }
+        ];
+
+        let bestX = curX;
+        let bestY = curY;
+        let bestDistToTarget = Math.hypot(targetX - curX, targetY - curY);
+
+        for (let i = 0; i < slideCandidates.length; i++) {
+          const cand = slideCandidates[i];
+          if (Math.hypot(cand.vx, cand.vy) < 0.25) continue;
+
+          // Binary search slide distance
+          let lo = 0, hi = 1;
+          piece.x = curX + cand.vx;
+          piece.y = curY + cand.vy;
+          if (!hasAnyCollision(piece, allPieces)) {
+            lo = 1;
+          } else {
+            for (let b = 0; b < 6; b++) {
+              const mid = (lo + hi) / 2;
+              piece.x = curX + cand.vx * mid;
+              piece.y = curY + cand.vy * mid;
+              if (!hasAnyCollision(piece, allPieces)) {
+                lo = mid;
+              } else {
+                hi = mid;
+              }
+            }
+          }
+
+          if (lo > 0.02) {
+            const sx = curX + cand.vx * lo;
+            const sy = curY + cand.vy * lo;
+            const dTarget = Math.hypot(targetX - sx, targetY - sy);
+            if (dTarget < bestDistToTarget) {
+              bestDistToTarget = dTarget;
+              bestX = sx;
+              bestY = sy;
+            }
+          }
+        }
+
+        piece.x = bestX;
+        piece.y = bestY;
+        return false;
+      }
+
+      /**
+       * Smooth collision-aware rotation (binary search on collision)
+       */
+      function tryRotatePiece(piece, targetAngle, allPieces) {
+        const origAngle = piece.angle;
+        piece.angle = targetAngle;
+        if (!hasAnyCollision(piece, allPieces)) return true;
+
+        // Shortest angular delta
+        let delta = targetAngle - origAngle;
+        while (delta > Math.PI) delta -= Math.PI * 2;
+        while (delta < -Math.PI) delta += Math.PI * 2;
+
+        let lo = 0, hi = 1;
+        for (let b = 0; b < 8; b++) {
+          const mid = (lo + hi) / 2;
+          piece.angle = origAngle + delta * mid;
+          if (!hasAnyCollision(piece, allPieces)) {
+            lo = mid;
+          } else {
+            hi = mid;
+          }
+        }
+        piece.angle = origAngle + delta * lo;
+        return false;
+      }
+
+      /**
+       * Horizontal flip with collision guard
+       */
+      function tryFlipPiece(piece, allPieces) {
+        piece.flipX = !piece.flipX;
+        if (!hasAnyCollision(piece, allPieces)) {
+          return true;
+        }
+        // Revert if flipping causes overlap
+        piece.flipX = !piece.flipX;
+        flashCollisionUntil = performance.now() + 280;
+        return false;
+      }
+
+      // -----------------------------------------------------------------------
+      // Rendering Symmetry Canvas
+      // -----------------------------------------------------------------------
+      function drawSymGuides() {
+        if (symGuideMode === 'none') return;
+        const cx = symWidth / 2;
+        const cy = symHeight / 2;
+
+        symCtx.save();
+        symCtx.strokeStyle = 'rgba(56, 189, 248, 0.35)';
+        symCtx.lineWidth = 1.5;
+        symCtx.setLineDash([8, 7]);
+
+        if (symGuideMode === 'vertical' || symGuideMode === 'both') {
+          symCtx.beginPath();
+          symCtx.moveTo(cx, 16);
+          symCtx.lineTo(cx, symHeight - 16);
+          symCtx.stroke();
+        }
+        if (symGuideMode === 'horizontal' || symGuideMode === 'both') {
+          symCtx.beginPath();
+          symCtx.moveTo(16, cy);
+          symCtx.lineTo(symWidth - 16, cy);
+          symCtx.stroke();
+        }
+        symCtx.restore();
+      }
+
+      function drawSymPiece(piece, isSelected) {
+        const out = piece.outline;
+        symCtx.save();
+        symCtx.translate(piece.x, piece.y);
+        symCtx.rotate(piece.angle);
+        if (piece.flipX) symCtx.scale(-1, 1);
+
+        if (piece.style === 'red') {
+          // YES letters: ONE clean unified outline polygon (no internal seams/boxes)
+          symCtx.save();
+          symCtx.shadowColor = isSelected ? 'rgba(250, 204, 21, 0.32)' : 'rgba(0, 0, 0, 0.5)';
+          symCtx.shadowBlur = isSelected ? 18 : 12;
+          symCtx.shadowOffsetY = 5;
+
+          const grad = symCtx.createLinearGradient(-70, -115, 70, 115);
+          grad.addColorStop(0, '#ef4444');
+          grad.addColorStop(1, '#b91c1c');
+          symCtx.fillStyle = grad;
+
+          symCtx.beginPath();
+          symCtx.moveTo(out[0].x, out[0].y);
+          for (let i = 1; i < out.length; i++) symCtx.lineTo(out[i].x, out[i].y);
+          symCtx.closePath();
+          symCtx.fill();
+          symCtx.restore();
+
+          // Clean outer-only selection outline
+          if (isSelected) {
+            symCtx.beginPath();
+            symCtx.moveTo(out[0].x, out[0].y);
+            for (let i = 1; i < out.length; i++) symCtx.lineTo(out[i].x, out[i].y);
+            symCtx.closePath();
+            symCtx.strokeStyle = '#fde047';
+            symCtx.lineWidth = 2.6;
+            symCtx.lineJoin = 'round';
+            symCtx.stroke();
+          }
+        } else {
+          // Brushed metal pieces (Puzzle 2)
+          symCtx.save();
+          symCtx.shadowColor = isSelected ? 'rgba(56, 189, 248, 0.35)' : 'rgba(0, 0, 0, 0.58)';
+          symCtx.shadowBlur = isSelected ? 20 : 14;
+          symCtx.shadowOffsetY = 6;
+
+          const grad = symCtx.createLinearGradient(-80, -120, 85, 130);
+          grad.addColorStop(0, '#e2e8f0');
+          grad.addColorStop(0.32, '#cbd5e1');
+          grad.addColorStop(0.55, '#94a3b8');
+          grad.addColorStop(0.78, '#e2e8f0');
+          grad.addColorStop(1, '#94a3b8');
+          symCtx.fillStyle = grad;
+
+          symCtx.beginPath();
+          symCtx.moveTo(out[0].x, out[0].y);
+          for (let i = 1; i < out.length; i++) symCtx.lineTo(out[i].x, out[i].y);
+          symCtx.closePath();
+
+          // Cut out circular hole cleanly using evenodd fill rule
+          if (piece.hole) {
+            symCtx.moveTo(piece.hole.cx + piece.hole.r, piece.hole.cy);
+            symCtx.arc(piece.hole.cx, piece.hole.cy, piece.hole.r, 0, Math.PI * 2, true);
+          }
+
+          symCtx.fill('evenodd');
+          symCtx.restore();
+
+          // Crisp metallic edge + selection highlight
+          symCtx.beginPath();
+          symCtx.moveTo(out[0].x, out[0].y);
+          for (let i = 1; i < out.length; i++) symCtx.lineTo(out[i].x, out[i].y);
+          symCtx.closePath();
+          symCtx.strokeStyle = isSelected ? '#38bdf8' : 'rgba(255, 255, 255, 0.45)';
+          symCtx.lineWidth = isSelected ? 2.5 : 1.1;
+          symCtx.lineJoin = 'miter';
+          symCtx.stroke();
+
+          if (piece.hole) {
+            symCtx.beginPath();
+            symCtx.arc(piece.hole.cx, piece.hole.cy, piece.hole.r, 0, Math.PI * 2);
+            symCtx.strokeStyle = isSelected ? '#38bdf8' : 'rgba(15, 23, 42, 0.55)';
+            symCtx.lineWidth = isSelected ? 2 : 1.3;
+            symCtx.stroke();
+          }
+        }
+
+        symCtx.restore();
+      }
+
+      function drawPieceHandles(piece) {
+        const { rotate, flip } = getHandleWorldPositions(piece);
+
+        // Dashed connectors from piece center-top area to handles
+        symCtx.save();
+        symCtx.strokeStyle = 'rgba(148, 163, 184, 0.35)';
+        symCtx.lineWidth = 1.2;
+        symCtx.setLineDash([4, 4]);
+        symCtx.beginPath();
+        symCtx.moveTo(piece.x, piece.y);
+        symCtx.lineTo(rotate.x, rotate.y);
+        symCtx.moveTo(piece.x, piece.y);
+        symCtx.lineTo(flip.x, flip.y);
+        symCtx.stroke();
+        symCtx.restore();
+
+        // 1. Rotate handle (amber/gold circle with curved arrow)
+        symCtx.save();
+        symCtx.translate(rotate.x, rotate.y);
+        symCtx.shadowColor = 'rgba(0, 0, 0, 0.45)';
+        symCtx.shadowBlur = 8;
+        symCtx.beginPath();
+        symCtx.arc(0, 0, HANDLE_RADIUS, 0, Math.PI * 2);
+        symCtx.fillStyle = '#f59e0b';
+        symCtx.fill();
+        symCtx.lineWidth = 2;
+        symCtx.strokeStyle = '#fffbeb';
+        symCtx.stroke();
+
+        // Circular arrow icon
+        symCtx.shadowBlur = 0;
+        symCtx.strokeStyle = '#0f172a';
+        symCtx.lineWidth = 2;
+        symCtx.lineCap = 'round';
+        symCtx.beginPath();
+        symCtx.arc(0, 0, 6.2, -Math.PI * 0.75, Math.PI * 0.55);
+        symCtx.stroke();
+        // Arrowhead
+        symCtx.beginPath();
+        symCtx.moveTo(3.5, -5.8);
+        symCtx.lineTo(6.8, -4.5);
+        symCtx.lineTo(5.2, -1.2);
+        symCtx.stroke();
+        symCtx.restore();
+
+        // 2. Horizontal flip handle (sky-blue circle with left-right flip icon)
+        symCtx.save();
+        symCtx.translate(flip.x, flip.y);
+        symCtx.shadowColor = 'rgba(0, 0, 0, 0.45)';
+        symCtx.shadowBlur = 8;
+        symCtx.beginPath();
+        symCtx.arc(0, 0, HANDLE_RADIUS, 0, Math.PI * 2);
+        symCtx.fillStyle = '#0ea5e9';
+        symCtx.fill();
+        symCtx.lineWidth = 2;
+        symCtx.strokeStyle = '#f0f9ff';
+        symCtx.stroke();
+
+        // Horizontal flip icon
+        symCtx.shadowBlur = 0;
+        symCtx.strokeStyle = '#0f172a';
+        symCtx.lineWidth = 2;
+        symCtx.lineCap = 'round';
+        symCtx.lineJoin = 'round';
+        // Horizontal line + arrows
+        symCtx.beginPath();
+        symCtx.moveTo(-6, 0);
+        symCtx.lineTo(6, 0);
+        symCtx.moveTo(-3.2, -3.2);
+        symCtx.lineTo(-6.2, 0);
+        symCtx.lineTo(-3.2, 3.2);
+        symCtx.moveTo(3.2, -3.2);
+        symCtx.lineTo(6.2, 0);
+        symCtx.lineTo(3.2, 3.2);
+        symCtx.stroke();
+        symCtx.restore();
+
+        // Live angle badge while rotating
+        if (interaction && interaction.mode === 'rotate' && interaction.piece.id === piece.id) {
+          let deg = Math.round(((piece.angle * 180) / Math.PI) % 360);
+          if (deg < 0) deg += 360;
+          symCtx.save();
+          symCtx.font = '600 12px Rubik, sans-serif';
+          const label = `${deg}°`;
+          const tw = symCtx.measureText(label).width;
+          const bx = rotate.x;
+          const by = rotate.y - 28;
+          symCtx.fillStyle = 'rgba(15, 23, 42, 0.9)';
+          symCtx.strokeStyle = 'rgba(245, 158, 11, 0.7)';
+          symCtx.lineWidth = 1.2;
+          symCtx.beginPath();
+          symCtx.roundRect(bx - tw / 2 - 8, by - 11, tw + 16, 22, 6);
+          symCtx.fill();
+          symCtx.stroke();
+          symCtx.fillStyle = '#fef3c7';
+          symCtx.textAlign = 'center';
+          symCtx.textBaseline = 'middle';
+          symCtx.fillText(label, bx, by);
+          symCtx.restore();
+        }
+      }
+
+      function renderSymmetry() {
+        symCtx.save();
+        symCtx.setTransform(symDpr, 0, 0, symDpr, 0, 0);
+        symCtx.clearRect(0, 0, symWidth, symHeight);
+
+        // Subtle vignette background
+        const bgGrad = symCtx.createRadialGradient(
+          symWidth / 2,
+          symHeight / 2,
+          40,
+          symWidth / 2,
+          symHeight / 2,
+          Math.max(symWidth, symHeight) * 0.75
+        );
+        bgGrad.addColorStop(0, '#161f33');
+        bgGrad.addColorStop(1, '#0d1424');
+        symCtx.fillStyle = bgGrad;
+        symCtx.fillRect(0, 0, symWidth, symHeight);
+
+        drawSymGuides();
+
+        const pieces = getCurrentSymPieces();
+        let selectedPiece = null;
+
+        for (let i = 0; i < pieces.length; i++) {
+          const p = pieces[i];
+          const isSel = p.id === selectedPieceId;
+          if (isSel) selectedPiece = p;
+          drawSymPiece(p, isSel);
+        }
+
+        if (selectedPiece) {
+          drawPieceHandles(selectedPiece);
+        }
+
+        // Subtle red border pulse if a flip was blocked by collision
+        if (performance.now() < flashCollisionUntil) {
+          symCtx.strokeStyle = 'rgba(244, 63, 94, 0.55)';
+          symCtx.lineWidth = 4;
+          symCtx.strokeRect(2, 2, symWidth - 4, symHeight - 4);
+          requestAnimationFrame(renderSymmetry);
+        }
+
+        symCtx.restore();
+      }
+
+      function resizeSymCanvas() {
+        const rect = symmetryView.getBoundingClientRect();
+        if (rect.width < 10 || rect.height < 10) return;
+
+        const oldW = symWidth;
+        const oldH = symHeight;
+        symWidth = rect.width;
+        symHeight = rect.height;
+        symDpr = window.devicePixelRatio || 1;
+
+        symCanvas.width = Math.round(symWidth * symDpr);
+        symCanvas.height = Math.round(symHeight * symDpr);
+
+        // Keep existing pieces centered if container resized
+        [1, 2, 3].forEach((id) => {
+          const list = symStates[id];
+          if (list && oldW > 0 && oldH > 0) {
+            const dx = (symWidth - oldW) / 2;
+            const dy = (symHeight - oldH) / 2;
+            list.forEach((p) => {
+              p.x = Math.max(60, Math.min(symWidth - 60, p.x + dx));
+              p.y = Math.max(60, Math.min(symHeight - 60, p.y + dy));
+            });
+          }
+        });
+
+        renderSymmetry();
+      }
+
+      // -----------------------------------------------------------------------
+      // Pointer Events for Symmetry Canvas
+      // -----------------------------------------------------------------------
+      function getSymPointerPos(e) {
+        const rect = symCanvas.getBoundingClientRect();
+        return {
+          x: e.clientX - rect.left,
+          y: e.clientY - rect.top
+        };
+      }
+
+      symCanvas.addEventListener('pointerdown', (e) => {
+        if (PUZZLE_META[activePuzzleId].type !== 'symmetry') return;
+        const pt = getSymPointerPos(e);
+        const pieces = getCurrentSymPieces();
+
+        // 1. Check handles of currently selected piece first
+        if (selectedPieceId) {
+          const sel = pieces.find((p) => p.id === selectedPieceId);
+          if (sel) {
+            const { rotate, flip } = getHandleWorldPositions(sel);
+
+            if (Math.hypot(pt.x - rotate.x, pt.y - rotate.y) <= HANDLE_HIT_RADIUS) {
+              symCanvas.setPointerCapture(e.pointerId);
+              interaction = {
+                mode: 'rotate',
+                piece: sel,
+                pointerId: e.pointerId,
+                startPointerAngle: Math.atan2(pt.y - sel.y, pt.x - sel.x),
+                startPieceAngle: sel.angle
+              };
+              symCanvas.style.cursor = 'grabbing';
+              renderSymmetry();
+              return;
+            }
+
+            if (Math.hypot(pt.x - flip.x, pt.y - flip.y) <= HANDLE_HIT_RADIUS) {
+              tryFlipPiece(sel, pieces);
+              renderSymmetry();
+              return;
+            }
+          }
+        }
+
+        // 2. Check pieces from top-most to bottom-most
+        let hitIndex = -1;
+        for (let i = pieces.length - 1; i >= 0; i--) {
+          if (hitTestPiece(pt, pieces[i])) {
+            hitIndex = i;
+            break;
+          }
+        }
+
+        if (hitIndex !== -1) {
+          // Bring clicked piece to front
+          const [piece] = pieces.splice(hitIndex, 1);
+          pieces.push(piece);
+          selectedPieceId = piece.id;
+
+          symCanvas.setPointerCapture(e.pointerId);
+          interaction = {
+            mode: 'drag',
+            piece,
+            pointerId: e.pointerId,
+            offsetX: pt.x - piece.x,
+            offsetY: pt.y - piece.y
+          };
+          symCanvas.style.cursor = 'grabbing';
+          renderSymmetry();
+          return;
+        }
+
+        // 3. Clicked on empty background -> clear selection & highlight
+        if (selectedPieceId !== null) {
+          selectedPieceId = null;
+          renderSymmetry();
+        }
+      });
+
+      symCanvas.addEventListener('pointermove', (e) => {
+        if (PUZZLE_META[activePuzzleId].type !== 'symmetry') return;
+        const pt = getSymPointerPos(e);
+        const pieces = getCurrentSymPieces();
+
+        if (!interaction) {
+          // Update hover cursor
+          let cursor = 'default';
+          if (selectedPieceId) {
+            const sel = pieces.find((p) => p.id === selectedPieceId);
+            if (sel) {
+              const { rotate, flip } = getHandleWorldPositions(sel);
+              if (
+                Math.hypot(pt.x - rotate.x, pt.y - rotate.y) <= HANDLE_HIT_RADIUS ||
+                Math.hypot(pt.x - flip.x, pt.y - flip.y) <= HANDLE_HIT_RADIUS
+              ) {
+                cursor = 'pointer';
+              }
+            }
+          }
+          if (cursor === 'default') {
+            for (let i = pieces.length - 1; i >= 0; i--) {
+              if (hitTestPiece(pt, pieces[i])) {
+                cursor = 'grab';
+                break;
+              }
+            }
+          }
+          symCanvas.style.cursor = cursor;
+          return;
+        }
+
+        if (e.pointerId !== interaction.pointerId) return;
+
+        if (interaction.mode === 'drag') {
+          const targetX = pt.x - interaction.offsetX;
+          const targetY = pt.y - interaction.offsetY;
+          tryMovePiece(interaction.piece, targetX, targetY, pieces);
+          renderSymmetry();
+        } else if (interaction.mode === 'rotate') {
+          const curAngle = Math.atan2(pt.y - interaction.piece.y, pt.x - interaction.piece.x);
+          const targetAngle = interaction.startPieceAngle + (curAngle - interaction.startPointerAngle);
+          tryRotatePiece(interaction.piece, targetAngle, pieces);
+          renderSymmetry();
+        }
+      });
+
+      function endSymInteraction(e) {
+        if (!interaction || e.pointerId !== interaction.pointerId) return;
+        try {
+          symCanvas.releasePointerCapture(e.pointerId);
+        } catch (_) {}
+        interaction = null;
+        symCanvas.style.cursor = 'default';
+        renderSymmetry();
+      }
+
+      symCanvas.addEventListener('pointerup', endSymInteraction);
+      symCanvas.addEventListener('pointercancel', endSymInteraction);
+
+      // Symmetry guide buttons
+      guideButtons.forEach((btn) => {
+        btn.addEventListener('click', () => {
+          guideButtons.forEach((b) => b.classList.remove('active'));
+          btn.classList.add('active');
+          symGuideMode = btn.dataset.guide;
+          renderSymmetry();
+        });
+      });
+
+      // Reset current symmetry puzzle
+      btnResetSym.addEventListener('click', () => {
+        if (PUZZLE_META[activePuzzleId].type !== 'symmetry') return;
+        selectedPieceId = null;
+        interaction = null;
+        symStates[activePuzzleId] = createSymPiecesFor(activePuzzleId, symWidth, symHeight);
+        renderSymmetry();
+      });
+
+      // =======================================================================
+      // 3. DRAWING ENGINE (PUZZLES 4 & 5)
+      // =======================================================================
+      // 3. DRAWING ENGINE (PUZZLES 3 & 4)
+      // =======================================================================
+      const drawBoardFrame = document.getElementById('drawBoardFrame');
+      const diagramCanvas = document.getElementById('diagramCanvas');
+      const diagramCtx = diagramCanvas.getContext('2d');
+      const inkCanvas = document.getElementById('inkCanvas');
+      const inkCtx = inkCanvas.getContext('2d');
+      const eraserCursor = document.getElementById('eraserCursor');
+
+      const btnToolPen = document.getElementById('btnToolPen');
+      const btnToolEraser = document.getElementById('btnToolEraser');
+      const btnClearDraw = document.getElementById('btnClearDraw');
+
+      const DRAW_INTERNAL_SIZE = 800; // Crisp fixed internal resolution for easy save/restore
+      diagramCanvas.width = DRAW_INTERNAL_SIZE;
+      diagramCanvas.height = DRAW_INTERNAL_SIZE;
+      inkCanvas.width = DRAW_INTERNAL_SIZE;
+      inkCanvas.height = DRAW_INTERNAL_SIZE;
+
+      let drawTool = 'pen'; // 'pen' | 'eraser'
+      let isDrawing = false;
+      let drawPointerId = null;
+      let lastDrawPt = null;
+
+      const PEN_WIDTH = 7;
+      const ERASER_WIDTH = 34;
+
+      // Saved ImageData per drawing puzzle (4 and 5)
+      const inkStorage = {
+        4: null,
+        5: null
+      };
+
+      function saveCurrentInk() {
+        if (activePuzzleId === 4 || activePuzzleId === 5) {
+          inkStorage[activePuzzleId] = inkCtx.getImageData(0, 0, DRAW_INTERNAL_SIZE, DRAW_INTERNAL_SIZE);
+        }
+      }
+
+      function restoreInkFor(puzzleId) {
+        inkCtx.clearRect(0, 0, DRAW_INTERNAL_SIZE, DRAW_INTERNAL_SIZE);
+        if (inkStorage[puzzleId]) {
+          inkCtx.putImageData(inkStorage[puzzleId], 0, 0);
+        }
+      }
+
+      /**
+       * Draw stick figure centered at (cx, cy)
+       */
+      function drawStickFigure(ctx, cx, cy, scale) {
+        ctx.save();
+        ctx.strokeStyle = '#18181b';
+        ctx.lineWidth = 4.2;
+        ctx.lineCap = 'round';
+        ctx.lineJoin = 'round';
+
+        // Head
+        const headR = 19 * scale;
+        const headY = cy - 34 * scale;
+        ctx.beginPath();
+        ctx.arc(cx, headY, headR, 0, Math.PI * 2);
+        ctx.stroke();
+
+        // Torso
+        const neckY = headY + headR;
+        const hipY = cy + 20 * scale;
+        ctx.beginPath();
+        ctx.moveTo(cx, neckY);
+        ctx.lineTo(cx, hipY);
+        ctx.stroke();
+
+        // Arms (slightly outstretched)
+        const shoulderY = neckY + 12 * scale;
+        ctx.beginPath();
+        ctx.moveTo(cx - 26 * scale, shoulderY - 4 * scale);
+        ctx.quadraticCurveTo(cx, shoulderY + 6 * scale, cx + 26 * scale, shoulderY - 4 * scale);
+        ctx.stroke();
+
+        // Legs
+        ctx.beginPath();
+        ctx.moveTo(cx, hipY);
+        ctx.lineTo(cx - 21 * scale, hipY + 30 * scale);
+        ctx.moveTo(cx, hipY);
+        ctx.lineTo(cx + 21 * scale, hipY + 30 * scale);
+        ctx.stroke();
+
+        ctx.restore();
+      }
+
+      /**
+       * Render fixed diagram for Puzzle 3 (Two Squares — 9 stick figures in a 3x3 grid)
+       */
+      function renderDiagramTwoSquares() {
+        const S = DRAW_INTERNAL_SIZE;
+        diagramCtx.clearRect(0, 0, S, S);
+        diagramCtx.fillStyle = '#fafafa';
+        diagramCtx.fillRect(0, 0, S, S);
+
+        // Outer square frame
+        const pad = 74;
+        const boxSize = S - pad * 2;
+        diagramCtx.strokeStyle = '#18181b';
+        diagramCtx.lineWidth = 6;
+        diagramCtx.strokeRect(pad, pad, boxSize, boxSize);
+
+        // 3x3 grid of stick figures
+        const step = boxSize / 3;
+        for (let r = 0; r < 3; r++) {
+          for (let c = 0; c < 3; c++) {
+            const fx = pad + step * (c + 0.5);
+            const fy = pad + step * (r + 0.5);
+            drawStickFigure(diagramCtx, fx, fy, 0.92);
+          }
+        }
+      }
+
+      /**
+       * Render fixed diagram for Puzzle 4 (Connect the Same Letters — clean, no solution)
+       */
+      function renderDiagramConnectLetters() {
+        const S = DRAW_INTERNAL_SIZE;
+        diagramCtx.clearRect(0, 0, S, S);
+        diagramCtx.fillStyle = '#fafafa';
+        diagramCtx.fillRect(0, 0, S, S);
+
+        const padX = 78;
+        const padY = 64;
+        const frameW = S - padX * 2;
+        const frameH = S - padY * 2;
+
+        // Outer rectangular border
+        diagramCtx.strokeStyle = '#18181b';
+        diagramCtx.lineWidth = 5.5;
+        diagramCtx.strokeRect(padX, padY, frameW, frameH);
+
+        const boxSize = 112;
+        const midY = S / 2 - boxSize / 2;
+
+        // 6 Letter boxes matching the exact layout of the puzzle:
+        // Top center: A
+        // Bottom center: A
+        // Middle row (left to right): C (touching left edge), B, C, B (touching right edge)
+        const boxes = [
+          { letter: 'A', x: S / 2 - boxSize / 2, y: padY },
+          { letter: 'A', x: S / 2 - boxSize / 2, y: padY + frameH - boxSize },
+          { letter: 'C', x: padX, y: midY },
+          { letter: 'B', x: padX + frameW * 0.285, y: midY },
+          { letter: 'C', x: padX + frameW * 0.545, y: midY },
+          { letter: 'B', x: padX + frameW - boxSize, y: midY }
+        ];
+
+        diagramCtx.font = '600 66px Rubik, sans-serif';
+        diagramCtx.textAlign = 'center';
+        diagramCtx.textBaseline = 'middle';
+
+        boxes.forEach((b) => {
+          diagramCtx.fillStyle = '#ffffff';
+          diagramCtx.fillRect(b.x, b.y, boxSize, boxSize);
+          diagramCtx.strokeStyle = '#18181b';
+          diagramCtx.lineWidth = 5;
+          diagramCtx.strokeRect(b.x, b.y, boxSize, boxSize);
+
+          diagramCtx.fillStyle = '#1d4ed8';
+          diagramCtx.fillText(b.letter, b.x + boxSize / 2, b.y + boxSize / 2 + 3);
+        });
+      }
+
+      function setDrawTool(tool) {
+        drawTool = tool;
+        btnToolPen.classList.toggle('active-pen', tool === 'pen');
+        btnToolEraser.classList.toggle('active-eraser', tool === 'eraser');
+        inkCanvas.style.cursor = tool === 'pen' ? 'crosshair' : 'none';
+        if (tool !== 'eraser') {
+          eraserCursor.style.display = 'none';
+        }
+      }
+
+      function getDrawPoint(e) {
+        const rect = inkCanvas.getBoundingClientRect();
+        const scaleX = DRAW_INTERNAL_SIZE / rect.width;
+        const scaleY = DRAW_INTERNAL_SIZE / rect.height;
+        return {
+          x: (e.clientX - rect.left) * scaleX,
+          y: (e.clientY - rect.top) * scaleY,
+          cssX: e.clientX - rect.left,
+          cssY: e.clientY - rect.top,
+          cssScale: rect.width / DRAW_INTERNAL_SIZE
+        };
+      }
+
+      function updateEraserCursor(pt) {
+        if (drawTool !== 'eraser') {
+          eraserCursor.style.display = 'none';
+          return;
+        }
+        const diameter = Math.max(14, ERASER_WIDTH * pt.cssScale);
+        eraserCursor.style.width = `${diameter}px`;
+        eraserCursor.style.height = `${diameter}px`;
+        eraserCursor.style.left = `${pt.cssX}px`;
+        eraserCursor.style.top = `${pt.cssY}px`;
+        eraserCursor.style.display = 'block';
+      }
+
+      function strokeSegment(fromPt, toPt) {
+        inkCtx.save();
+        inkCtx.lineCap = 'round';
+        inkCtx.lineJoin = 'round';
+
+        if (drawTool === 'pen') {
+          inkCtx.globalCompositeOperation = 'source-over';
+          inkCtx.strokeStyle = '#dc2626'; // Crisp vivid red
+          inkCtx.lineWidth = PEN_WIDTH;
+        } else {
+          inkCtx.globalCompositeOperation = 'destination-out';
+          inkCtx.strokeStyle = 'rgba(0, 0, 0, 1)';
+          inkCtx.lineWidth = ERASER_WIDTH;
+        }
+
+        inkCtx.beginPath();
+        inkCtx.moveTo(fromPt.x, fromPt.y);
+        inkCtx.lineTo(toPt.x, toPt.y);
+        inkCtx.stroke();
+        inkCtx.restore();
+      }
+
+      inkCanvas.addEventListener('pointerdown', (e) => {
+        if (PUZZLE_META[activePuzzleId].type !== 'drawing') return;
+        const pt = getDrawPoint(e);
+        isDrawing = true;
+        drawPointerId = e.pointerId;
+        lastDrawPt = pt;
+        inkCanvas.setPointerCapture(e.pointerId);
+        updateEraserCursor(pt);
+
+        // Draw a dot immediately for single taps/clicks
+        strokeSegment(pt, { x: pt.x + 0.1, y: pt.y + 0.1 });
+      });
+
+      inkCanvas.addEventListener('pointermove', (e) => {
+        if (PUZZLE_META[activePuzzleId].type !== 'drawing') return;
+        const pt = getDrawPoint(e);
+        updateEraserCursor(pt);
+
+        if (!isDrawing || e.pointerId !== drawPointerId) return;
+        strokeSegment(lastDrawPt, pt);
+        lastDrawPt = pt;
+      });
+
+      function endDrawStroke(e) {
+        if (!isDrawing || e.pointerId !== drawPointerId) return;
+        try {
+          inkCanvas.releasePointerCapture(e.pointerId);
+        } catch (_) {}
+        isDrawing = false;
+        drawPointerId = null;
+        lastDrawPt = null;
+        saveCurrentInk();
+      }
+
+      inkCanvas.addEventListener('pointerup', endDrawStroke);
+      inkCanvas.addEventListener('pointercancel', endDrawStroke);
+      inkCanvas.addEventListener('pointerleave', () => {
+        eraserCursor.style.display = 'none';
+      });
+
+      btnToolPen.addEventListener('click', () => setDrawTool('pen'));
+      btnToolEraser.addEventListener('click', () => setDrawTool('eraser'));
+      btnClearDraw.addEventListener('click', () => {
+        inkCtx.clearRect(0, 0, DRAW_INTERNAL_SIZE, DRAW_INTERNAL_SIZE);
+        saveCurrentInk();
+      });
+
+      // =======================================================================
+      // 4. PUZZLE SWITCHING & INITIALIZATION
+      // =======================================================================
+      function switchPuzzle(id) {
+        const nextId = Number(id);
+        if (!PUZZLE_META[nextId]) return;
+
+        // Save ink before leaving a drawing puzzle
+        if (PUZZLE_META[activePuzzleId].type === 'drawing') {
+          saveCurrentInk();
+        }
+
+        activePuzzleId = nextId;
+        selectedPieceId = null;
+        interaction = null;
+        const meta = PUZZLE_META[nextId];
+
+        // Update header
+        titleText.textContent = meta.title;
+        puzzlePrompt.textContent = meta.prompt;
+        if (meta.type === 'symmetry') {
+          titleDot.className = 'inline-block w-2.5 h-2.5 rounded-full bg-rose-500 shadow-[0_0_10px_rgba(244,63,94,0.8)]';
+        } else {
+          titleDot.className = 'inline-block w-2.5 h-2.5 rounded-full bg-sky-400 shadow-[0_0_10px_rgba(56,189,248,0.8)]';
+        }
+
+        // Update sidebar active state
+        sideButtons.forEach((btn) => {
+          const btnId = Number(btn.dataset.puzzle);
+          btn.classList.remove('active', 'active-draw');
+          if (btnId === nextId) {
+            btn.classList.add(meta.type === 'symmetry' ? 'active' : 'active-draw');
+          }
+        });
+
+        // Toggle views & toolbars
+        if (meta.type === 'symmetry') {
+          symmetryView.classList.remove('hidden');
+          drawingView.classList.add('hidden');
+          drawingView.classList.remove('flex');
+
+          symmetryControls.classList.remove('hidden');
+          symmetryControls.classList.add('flex');
+          drawingControls.classList.add('hidden');
+          drawingControls.classList.remove('flex');
+
+          requestAnimationFrame(() => {
+            resizeSymCanvas();
+            renderSymmetry();
+          });
+        } else {
+          symmetryView.classList.add('hidden');
+          drawingView.classList.remove('hidden');
+          drawingView.classList.add('flex');
+
+          symmetryControls.classList.add('hidden');
+          symmetryControls.classList.remove('flex');
+          drawingControls.classList.remove('hidden');
+          drawingControls.classList.add('flex');
+
+          if (nextId === 4) {
+            renderDiagramTwoSquares();
+          } else {
+            renderDiagramConnectLetters();
+          }
+          restoreInkFor(nextId);
+          setDrawTool(drawTool);
+        }
+      }
+
+      sideButtons.forEach((btn) => {
+        btn.addEventListener('click', () => switchPuzzle(btn.dataset.puzzle));
+      });
+
+      // Handle window resize smoothly
+      window.addEventListener('resize', () => {
+        if (PUZZLE_META[activePuzzleId].type === 'symmetry') {
+          resizeSymCanvas();
+        }
+      });
+
+      // Start on window load
+      window.onload = function () {
+        setDrawTool('pen');
+        switchPuzzle(1);
+      };
+    })();
+  </script>
+</body>
+</html>
