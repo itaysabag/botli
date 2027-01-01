@@ -1,146 +1,1639 @@
-
 <!DOCTYPE html>
 <html lang="he" dir="rtl">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>טלוויזיה - BotLi</title>
-    <style>
-        body {
-            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-            background-color: #212121; /* צבע רקע תואם לתמונה */
-            color: white;
-            margin: 0;
-            padding: 0;
-            overflow: hidden; /* מונע גלילה מיותרת של העמוד הראשי */
-        }
-
-        /* --- אזור התפריט --- */
-        #menu-container {
-            text-align: center;
-            padding: 50px;
-            display: block; /* מוצג כברירת מחדל */
-        }
-
-        h1 { color: #81c784; font-size: 2.5rem; margin-bottom: 5px;}
-        .subtitle { margin-bottom: 30px; font-size: 1.2rem; }
-
-        .game-menu {
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            gap: 15px;
-        }
-
-        .game-btn {
-            background-color: transparent;
-            color: white;
-            padding: 15px 30px;
-            border-radius: 8px;
-            font-size: 20px;
-            width: 300px;
-            border: 2px solid #4CAF50;
-            cursor: pointer;
-            transition: 0.3s;
-            font-family: inherit;
-        }
-
-        .game-btn:hover {
-            background-color: #4CAF50;
-            color: #212121;
-        }
-
-        .btn-disabled {
-            border-color: #555;
-            color: #aaa;
-            cursor: not-allowed;
-        }
-        .btn-disabled:hover { background-color: transparent; color: #aaa; }
-
-
-        /* --- אזור המשחק (המוסתר בהתחלה) --- */
-        #game-container {
-            display: none; /* מוסתר כברירת מחדל */
-            width: 100vw;
-            height: 100vh;
-            flex-direction: column;
-        }
-
-        #top-bar {
-            height: 50px;
-            background-color: #1e1e1e;
-            border-bottom: 1px solid #4CAF50;
-            display: flex;
-            align-items: center;
-            padding: 0 20px;
-            box-sizing: border-box;
-        }
-
-        #back-btn {
-            background-color: transparent;
-            color: #ef5777;
-            border: 2px solid #ef5777;
-            padding: 6px 15px;
-            border-radius: 5px;
-            cursor: pointer;
-            font-size: 16px;
-            font-weight: bold;
-            transition: 0.3s;
-        }
-
-        #back-btn:hover { 
-            background-color: #ef5777; 
-            color: white;
-        }
-
-        #game-frame {
-            width: 100%;
-            height: calc(100vh - 50px); /* ממלא את כל המסך פחות הפס העליון */
-            border: none;
-            background-color: #1e272e; /* צבע רקע למקרה שהמשחק שקוף */
-        }
-    </style>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>תחנת חלל 404 — משחק שיתוף פעולה אונליין</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Heebo:wght@400;600;700;900&display=swap" rel="stylesheet">
+  <style>
+    * {
+      box-sizing: border-box;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+    body {
+      font-family: 'Heebo', sans-serif;
+      background: radial-gradient(circle at 50% 20%, #111b33 0%, #070b14 100%);
+      color: #f1f5f9;
+      margin: 0;
+      padding: 0;
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+    .glass-panel {
+      background: rgba(15, 23, 42, 0.78);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border: 1px solid rgba(56, 189, 248, 0.25);
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+    }
+    .neon-btn {
+      transition: all 0.18s ease;
+      box-shadow: 0 4px 18px rgba(14, 165, 233, 0.35);
+    }
+    .neon-btn:hover:not(:disabled) {
+      transform: translateY(-2px);
+      box-shadow: 0 8px 25px rgba(56, 189, 248, 0.55);
+    }
+    .neon-btn:active:not(:disabled) {
+      transform: translateY(1px);
+    }
+    .neon-btn:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+    .game-canvas-wrap {
+      position: relative;
+      width: 100%;
+      max-width: 1060px;
+      aspect-ratio: 1000 / 640;
+      margin: 0 auto;
+      border-radius: 18px;
+      overflow: hidden;
+      border: 2px solid rgba(56, 189, 248, 0.4);
+      box-shadow: 0 0 40px rgba(14, 165, 233, 0.22), 0 25px 60px rgba(0, 0, 0, 0.7);
+      background: #060913;
+    }
+    #gameCanvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+      touch-action: none;
+    }
+    @keyframes pulseGlow {
+      0%, 100% { box-shadow: 0 0 12px rgba(239, 68, 68, 0.45); }
+      50% { box-shadow: 0 0 28px rgba(239, 68, 68, 0.9); }
+    }
+    .danger-pulse {
+      animation: pulseGlow 1s infinite;
+    }
+    .color-swatch {
+      transition: transform 0.15s ease, box-shadow 0.15s ease;
+    }
+    .color-swatch.selected {
+      transform: scale(1.18);
+      box-shadow: 0 0 0 3px #ffffff, 0 0 18px currentColor;
+    }
+    .touch-btn {
+      background: rgba(30, 41, 59, 0.85);
+      border: 1px solid rgba(148, 163, 184, 0.35);
+      active: scale(0.95);
+    }
+    .touch-btn:active {
+      background: rgba(56, 189, 248, 0.45);
+      transform: scale(0.94);
+    }
+  </style>
 </head>
-<body>
+<body class="flex flex-col items-center justify-center p-3 sm:p-5">
 
-    <div id="menu-container">
-        <h1>ערוצים</h1>
-        <div class="subtitle">בחרו ערוץ:</div>
+  <!-- Toast Notification Container (No alert/confirm!) -->
+  <div id="toastContainer" class="fixed top-4 left-1/2 -translate-x-1/2 z-50 flex flex-col gap-2 pointer-events-none w-11/12 max-w-md"></div>
 
-        <div class="game-menu">
-            <button class="game-btn" onclick="openGame('ch11.html')">כאן11</button>
-        </div>
-        <div class="game-menu">
-            <button class="game-btn" onclick="openGame('https://mail.google.com/mail/u/0/')">gmail</button>
-        </div>
+  <!-- Top Header Bar -->
+  <header class="w-full max-w-5xl flex items-center justify-between mb-3 px-2">
+    <div class="flex items-center gap-3">
+      <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-sky-400 to-indigo-600 flex items-center justify-center shadow-lg text-xl">
+        🚀
+      </div>
+      <div>
+        <h1 class="text-xl sm:text-2xl font-black tracking-tight text-transparent bg-clip-text bg-gradient-to-l from-sky-300 via-cyan-200 to-indigo-300">
+          תחנת חלל 404
+        </h1>
+        <p class="text-xs text-slate-400 hidden sm:block">משחק שיתוף פעולה אונליין • 1–4 שחקנים</p>
+      </div>
     </div>
 
-    <div id="game-container">
-        <div id="top-bar">
-            <button id="back-btn" onclick="closeGame()">חזור לתפריט ↩️</button>
-        </div>
-        <iframe id="game-frame" src=""></iframe>
+    <div class="flex items-center gap-2">
+      <div id="connectionBadge" class="text-xs px-3 py-1.5 rounded-full bg-slate-800/80 border border-slate-700 text-slate-300 flex items-center gap-2">
+        <span id="connDot" class="w-2 h-2 rounded-full bg-amber-400 animate-pulse"></span>
+        <span id="connText">מתחבר...</span>
+      </div>
+      <button id="muteBtn" class="px-3 py-1.5 rounded-xl bg-slate-800/90 hover:bg-slate-700 border border-slate-600 text-sm font-semibold transition flex items-center gap-1.5" title="השתק/הפעל צלילים">
+        <span id="muteIcon">🔊</span>
+        <span class="hidden sm:inline">צליל</span>
+      </button>
+    </div>
+  </header>
+
+  <!-- ==================== SCREEN 1: LOBBY ==================== -->
+  <main id="lobbyScreen" class="w-full max-w-xl glass-panel rounded-3xl p-6 sm:p-8 transition-all">
+    <div class="text-center mb-6">
+      <span class="inline-block px-3 py-1 rounded-full bg-sky-500/15 border border-sky-400/30 text-sky-300 text-xs font-bold mb-2">
+        מצב חירום בחללית!
+      </span>
+      <h2 class="text-2xl sm:text-3xl font-black text-white">הצטרפו לצוות התיקון</h2>
+      <p class="text-slate-400 text-sm mt-1">
+        עבדו יחד כדי לשרוד 3 דקות, לתקן תקלות ולהגיע לקפיצת על-חלל!
+      </p>
     </div>
 
-    <script>
-        function openGame(fileName) {
-            // 1. מעלימים את התפריט
-            document.getElementById('menu-container').style.display = 'none';
-            // 2. מציגים את אזור המשחק
-            document.getElementById('game-container').style.display = 'flex';
-            // 3. טוענים את הכתובת של המשחק הנבחר לתוך החלון הפנימי
-            document.getElementById('game-frame').src = fileName;
+    <!-- Player Name & Color -->
+    <div class="space-y-5 mb-7">
+      <div>
+        <label for="playerNameInput" class="block text-sm font-bold text-slate-200 mb-2">שם האסטרונאוט שלך</label>
+        <input
+          id="playerNameInput"
+          type="text"
+          maxlength="14"
+          placeholder="למשל: קפטן דני"
+          class="w-full px-4 py-3 rounded-2xl bg-slate-900/90 border border-slate-700 focus:border-sky-400 focus:outline-none text-white font-semibold placeholder-slate-500 transition"
+        />
+      </div>
+
+      <div>
+        <label class="block text-sm font-bold text-slate-200 mb-2">בחר צבע חליפת חלל</label>
+        <div id="colorPicker" class="flex items-center justify-between gap-2 bg-slate-900/70 p-3 rounded-2xl border border-slate-800">
+          <!-- Swatches injected via JS -->
+        </div>
+      </div>
+    </div>
+
+    <!-- Create or Join Actions -->
+    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+      <button id="createRoomBtn" disabled class="neon-btn w-full py-3.5 px-5 rounded-2xl bg-gradient-to-l from-sky-500 to-indigo-600 text-white font-extrabold text-base flex items-center justify-center gap-2">
+        <span>✨</span>
+        <span>צור חדר חדש</span>
+      </button>
+
+      <div class="flex gap-2">
+        <input
+          id="roomCodeInput"
+          type="text"
+          maxlength="4"
+          placeholder="קוד (K7M2)"
+          class="w-28 sm:w-28 text-center uppercase tracking-widest px-3 py-3 rounded-2xl bg-slate-900/90 border border-slate-700 focus:border-emerald-400 focus:outline-none text-white font-black text-base placeholder-slate-500"
+        />
+        <button id="joinRoomBtn" disabled class="neon-btn flex-1 py-3 px-4 rounded-2xl bg-gradient-to-l from-emerald-500 to-teal-600 text-white font-extrabold text-base">
+          הצטרף
+        </button>
+      </div>
+    </div>
+
+    <!-- Quick Guide -->
+    <div class="mt-6 pt-5 border-t border-slate-700/60 grid grid-cols-2 sm:grid-cols-4 gap-2 text-center text-xs text-slate-300">
+      <div class="bg-slate-900/60 p-2.5 rounded-xl border border-slate-800">
+        <div class="text-lg mb-0.5">⚡</div>
+        <div class="font-bold text-amber-300">כור אנרגיה</div>
+        <div class="text-slate-400">הביאו תאים</div>
+      </div>
+      <div class="bg-slate-900/60 p-2.5 rounded-xl border border-slate-800">
+        <div class="text-lg mb-0.5">💨</div>
+        <div class="font-bold text-cyan-300">מחולל חמצן</div>
+        <div class="text-slate-400">תקנו יחד!</div>
+      </div>
+      <div class="bg-slate-900/60 p-2.5 rounded-xl border border-slate-800">
+        <div class="text-lg mb-0.5">🧯</div>
+        <div class="font-bold text-rose-300">כיבוי אש</div>
+        <div class="text-slate-400">כבו שריפות</div>
+      </div>
+      <div class="bg-slate-900/60 p-2.5 rounded-xl border border-slate-800">
+        <div class="text-lg mb-0.5">🛡️</div>
+        <div class="font-bold text-violet-300">מגן מטאורים</div>
+        <div class="text-slate-400">יירטו איומים</div>
+      </div>
+    </div>
+  </main>
+
+  <!-- ==================== SCREEN 2: WAITING ROOM ==================== -->
+  <section id="roomScreen" class="hidden w-full max-w-2xl glass-panel rounded-3xl p-6 sm:p-8">
+    <div class="flex flex-col sm:flex-row items-center justify-between gap-4 pb-5 border-b border-slate-700/70">
+      <div>
+        <p class="text-xs font-bold text-sky-400 uppercase tracking-wider">קוד החדר לשיתוף עם חברים</p>
+        <div class="flex items-center gap-3 mt-1">
+          <span id="displayRoomCode" class="text-4xl sm:text-5xl font-black tracking-widest text-white font-mono">----</span>
+          <button id="copyCodeBtn" class="px-3.5 py-2 rounded-xl bg-sky-500/20 hover:bg-sky-500/35 border border-sky-400/40 text-sky-200 text-sm font-bold transition flex items-center gap-1.5">
+            <span>📋</span>
+            <span>העתק קוד</span>
+          </button>
+        </div>
+      </div>
+      <button id="leaveRoomBtn" class="px-4 py-2 rounded-xl bg-rose-500/15 hover:bg-rose-500/30 border border-rose-500/40 text-rose-300 text-sm font-bold transition">
+        עזוב חדר
+      </button>
+    </div>
+
+    <!-- Players List -->
+    <div class="my-6">
+      <div class="flex items-center justify-between mb-3">
+        <h3 class="text-base font-extrabold text-slate-200">חברי הצוות בחדר</h3>
+        <span id="playerCountBadge" class="text-xs font-bold px-2.5 py-1 rounded-full bg-slate-800 text-sky-300 border border-slate-700">1 / 4 שחקנים</span>
+      </div>
+      <div id="playersList" class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+        <!-- Player cards injected via JS -->
+      </div>
+    </div>
+
+    <!-- Controls Info -->
+    <div class="bg-slate-900/70 rounded-2xl p-4 border border-slate-800 mb-6 text-xs sm:text-sm text-slate-300 space-y-1.5">
+      <div class="font-bold text-sky-300 mb-1">🎮 מקשי שליטה:</div>
+      <div class="flex flex-wrap gap-x-5 gap-y-1">
+        <span><kbd class="px-1.5 py-0.5 rounded bg-slate-800 border border-slate-600 text-white font-mono">WASD</kbd> או <kbd class="px-1.5 py-0.5 rounded bg-slate-800 border border-slate-600 text-white font-mono">חצים</kbd> — תנועה</span>
+        <span><kbd class="px-1.5 py-0.5 rounded bg-slate-800 border border-slate-600 text-white font-mono">רווח</kbd> או <kbd class="px-1.5 py-0.5 rounded bg-slate-800 border border-slate-600 text-white font-mono">E</kbd> — פעולה / הרמה / הנחה / תיקון</span>
+        <span><kbd class="px-1.5 py-0.5 rounded bg-slate-800 border border-slate-600 text-white font-mono">1-4</kbd> — תקשורת מהירה</span>
+      </div>
+      <div class="text-amber-300/90 text-xs pt-1">
+        💡 טיפ: כששני שחקנים מתקנים יחד את אותה תקלה, התיקון מתבצע מהר פי 2!
+      </div>
+    </div>
+
+    <!-- Start Button / Waiting Message -->
+    <div class="text-center">
+      <button id="startGameBtn" class="hidden neon-btn w-full sm:w-auto px-10 py-4 rounded-2xl bg-gradient-to-l from-emerald-500 via-teal-500 to-sky-500 text-white font-black text-lg">
+        🚀 התחל משימה!
+      </button>
+      <p id="waitingForHostMsg" class="hidden text-slate-400 font-semibold py-3 animate-pulse">
+        ממתין למארח שיתחיל את המשחק...
+      </p>
+    </div>
+  </section>
+
+  <!-- ==================== SCREEN 3: GAMEPLAY ==================== -->
+  <section id="gameScreen" class="hidden w-full max-w-5xl flex flex-col gap-3">
+    <!-- Top HUD -->
+    <div class="glass-panel rounded-2xl px-4 py-2.5 flex flex-wrap items-center justify-between gap-3">
+      <!-- Ship Integrity -->
+      <div class="flex items-center gap-3 min-w-[180px] flex-1">
+        <span class="text-lg">🛡️</span>
+        <div class="flex-1">
+          <div class="flex justify-between text-xs font-bold mb-1">
+            <span class="text-slate-300">תקינות החללית</span>
+            <span id="hudHealthText" class="text-emerald-400">100%</span>
+          </div>
+          <div class="w-full h-3 bg-slate-900 rounded-full overflow-hidden border border-slate-700">
+            <div id="hudHealthBar" class="h-full bg-gradient-to-l from-emerald-400 to-teal-500 transition-all duration-200" style="width: 100%"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Wave & Timer -->
+      <div class="flex items-center gap-4">
+        <div class="text-center px-3 py-1 rounded-xl bg-slate-900/80 border border-slate-700">
+          <div class="text-[10px] text-slate-400 font-bold">שלב</div>
+          <div id="hudWave" class="text-sm font-black text-sky-300">1 / 3</div>
+        </div>
+        <div class="text-center px-3.5 py-1 rounded-xl bg-slate-900/80 border border-sky-500/40">
+          <div class="text-[10px] text-slate-400 font-bold">זמן לקפיצה</div>
+          <div id="hudTimer" class="text-base font-black text-white font-mono">03:00</div>
+        </div>
+        <div class="text-center px-3 py-1 rounded-xl bg-slate-900/80 border border-amber-500/30">
+          <div class="text-[10px] text-slate-400 font-bold">ניקוד</div>
+          <div id="hudScore" class="text-sm font-black text-amber-300 font-mono">0</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Canvas Container -->
+    <div class="game-canvas-wrap">
+      <canvas id="gameCanvas"></canvas>
+
+      <!-- End Game Overlay -->
+      <div id="endOverlay" class="hidden absolute inset-0 bg-slate-950/85 backdrop-blur-md flex items-center justify-center p-4 z-20">
+        <div class="glass-panel rounded-3xl p-6 sm:p-8 max-w-md w-full text-center">
+          <div id="endEmoji" class="text-6xl mb-3">🏆</div>
+          <h2 id="endTitle" class="text-3xl font-black text-white mb-1">קפיצת על-חלל הושלמה!</h2>
+          <p id="endSubtitle" class="text-slate-300 text-sm mb-5">הצוות הצליח להציל את תחנת חלל 404!</p>
+
+          <div class="grid grid-cols-2 gap-2.5 mb-6 text-sm">
+            <div class="bg-slate-900/80 p-3 rounded-2xl border border-slate-800">
+              <div class="text-xs text-slate-400">ניקוד צוותי</div>
+              <div id="statScore" class="text-xl font-black text-amber-300">0</div>
+            </div>
+            <div class="bg-slate-900/80 p-3 rounded-2xl border border-slate-800">
+              <div class="text-xs text-slate-400">תקלות שתוקנו</div>
+              <div id="statTasks" class="text-xl font-black text-emerald-400">0</div>
+            </div>
+            <div class="bg-slate-900/80 p-3 rounded-2xl border border-slate-800">
+              <div class="text-xs text-slate-400">שיתופי פעולה x2</div>
+              <div id="statCoop" class="text-xl font-black text-sky-400">0</div>
+            </div>
+            <div class="bg-slate-900/80 p-3 rounded-2xl border border-slate-800">
+              <div class="text-xs text-slate-400">זמן שרידה</div>
+              <div id="statTime" class="text-xl font-black text-purple-300">00:00</div>
+            </div>
+          </div>
+
+          <div class="flex flex-col sm:flex-row gap-3 justify-center">
+            <button id="playAgainBtn" class="hidden neon-btn flex-1 py-3 px-5 rounded-2xl bg-gradient-to-l from-emerald-500 to-sky-500 text-white font-black">
+              🔄 שחק שוב
+            </button>
+            <button id="backToRoomBtn" class="flex-1 py-3 px-5 rounded-2xl bg-slate-800 hover:bg-slate-700 border border-slate-600 text-white font-bold transition">
+              חזור לחדר
+            </button>
+          </div>
+          <p id="endWaitHost" class="hidden text-xs text-slate-400 mt-3">ממתין למארח שיתחיל סיבוב חדש...</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- Bottom Controls Bar: Quick Chat + Touch Controls -->
+    <div class="flex flex-wrap items-center justify-between gap-3 px-1">
+      <!-- Quick Chat Buttons -->
+      <div class="flex items-center gap-2 flex-wrap">
+        <span class="text-xs text-slate-400 font-bold hidden sm:inline">תקשורת מהירה:</span>
+        <button data-emote="עזרה!" class="emote-btn px-3 py-1.5 rounded-xl bg-slate-800/90 hover:bg-rose-500/30 border border-slate-700 text-xs font-bold transition">1️⃣ עזרה!</button>
+        <button data-emote="בדרך!" class="emote-btn px-3 py-1.5 rounded-xl bg-slate-800/90 hover:bg-sky-500/30 border border-slate-700 text-xs font-bold transition">2️⃣ בדרך!</button>
+        <button data-emote="יפה!" class="emote-btn px-3 py-1.5 rounded-xl bg-slate-800/90 hover:bg-emerald-500/30 border border-slate-700 text-xs font-bold transition">3️⃣ יפה!</button>
+        <button data-emote="אש!" class="emote-btn px-3 py-1.5 rounded-xl bg-slate-800/90 hover:bg-amber-500/30 border border-slate-700 text-xs font-bold transition">4️⃣ אש!</button>
+      </div>
+
+      <!-- Mobile / Touch D-Pad & Action -->
+      <div class="flex items-center gap-3 sm:hidden w-full justify-between pt-1">
+        <div class="grid grid-cols-3 gap-1.5 w-36">
+          <div></div>
+          <button id="tUp" class="touch-btn h-11 rounded-xl flex items-center justify-center text-lg">▲</button>
+          <div></div>
+          <button id="tRight" class="touch-btn h-11 rounded-xl flex items-center justify-center text-lg">▶</button>
+          <button id="tDown" class="touch-btn h-11 rounded-xl flex items-center justify-center text-lg">▼</button>
+          <button id="tLeft" class="touch-btn h-11 rounded-xl flex items-center justify-center text-lg">◀</button>
+        </div>
+        <button id="tAction" class="touch-btn h-16 px-6 rounded-2xl bg-sky-600/80 border-sky-400 text-white font-black text-base shadow-lg">
+          ⚡ פעולה
+        </button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== FIREBASE & GAME LOGIC ==================== -->
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+    import { getAuth, signInAnonymously, signInWithCustomToken } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+    import {
+      getFirestore, doc, getDoc, setDoc, updateDoc, deleteDoc,
+      onSnapshot, collection
+    } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+    // =========================================================================
+    // 1. CONFIGURATION & CONSTANTS
+    // =========================================================================
+    const appId = typeof __app_id !== 'undefined' ? __app_id : 'space-station-404';
+    const firebaseConfig = typeof __firebase_config !== 'undefined'
+      ? JSON.parse(__firebase_config)
+      : null;
+
+    const COLORS = [
+      { id: 'cyan',   hex: '#38bdf8', name: 'תכלת' },
+      { id: 'coral',  hex: '#fb7185', name: 'אלמוג' },
+      { id: 'lime',   hex: '#a3e635', name: 'ליים' },
+      { id: 'amber',  hex: '#fbbf24', name: 'זהב' },
+      { id: 'violet', hex: '#c084fc', name: 'סגול' },
+      { id: 'orange', hex: '#fb923c', name: 'כתום' }
+    ];
+
+    const WORLD_W = 1000;
+    const WORLD_H = 640;
+    const SHIP_BOUNDS = { x: 80, y: 80, w: 840, h: 480 };
+    const GAME_DURATION = 180; // 3 minutes
+
+    // 4 Workstations + Energy Cell Storage
+    const STATIONS = {
+      core: {
+        id: 'core', name: 'כור אנרגיה', x: 185, y: 175, r: 52,
+        color: '#f59e0b', icon: '⚡', desc: 'הבא תא אנרגיה'
+      },
+      oxygen: {
+        id: 'oxygen', name: 'מחולל חמצן', x: 815, y: 175, r: 52,
+        color: '#06b6d4', icon: '💨', desc: 'החזק פעולה לתיקון'
+      },
+      shield: {
+        id: 'shield', name: 'מגן מטאורים', x: 500, y: 135, r: 48,
+        color: '#8b5cf6', icon: '🛡️', desc: 'יירט מטאורים'
+      },
+      storage: {
+        id: 'storage', name: 'מחסן תאים', x: 185, y: 475, r: 48,
+        color: '#eab308', icon: '🔋', desc: 'קח תא אנרגיה'
+      },
+      extinguisherRack: {
+        id: 'extinguisherRack', name: 'עמדת כיבוי אש', x: 815, y: 475, r: 48,
+        color: '#ef4444', icon: '🧯', desc: 'קח מטף כיבוי'
+      }
+    };
+
+    // =========================================================================
+    // 2. WEB AUDIO SYNTHESIZER (No external audio files)
+    // =========================================================================
+    class SoundFX {
+      constructor() {
+        this.ctx = null;
+        this.muted = false;
+      }
+      init() {
+        if (!this.ctx) {
+          const AudioCtx = window.AudioContext || window.webkitAudioContext;
+          if (AudioCtx) this.ctx = new AudioCtx();
+        }
+        if (this.ctx && this.ctx.state === 'suspended') {
+          this.ctx.resume();
+        }
+      }
+      play(type) {
+        if (this.muted) return;
+        this.init();
+        if (!this.ctx) return;
+        const now = this.ctx.currentTime;
+        const osc = this.ctx.createOscillator();
+        const gain = this.ctx.createGain();
+        osc.connect(gain);
+        gain.connect(this.ctx.destination);
+
+        if (type === 'pickup') {
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(420, now);
+          osc.frequency.exponentialRampToValueAtTime(760, now + 0.1);
+          gain.gain.setValueAtTime(0.12, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.12);
+          osc.start(now); osc.stop(now + 0.12);
+        } else if (type === 'drop') {
+          osc.type = 'triangle';
+          osc.frequency.setValueAtTime(340, now);
+          osc.frequency.exponentialRampToValueAtTime(180, now + 0.1);
+          gain.gain.setValueAtTime(0.1, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.11);
+          osc.start(now); osc.stop(now + 0.11);
+        } else if (type === 'success') {
+          osc.type = 'triangle';
+          osc.frequency.setValueAtTime(523, now);
+          osc.frequency.setValueAtTime(659, now + 0.08);
+          osc.frequency.setValueAtTime(784, now + 0.16);
+          gain.gain.setValueAtTime(0.15, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.35);
+          osc.start(now); osc.stop(now + 0.35);
+        } else if (type === 'laser') {
+          osc.type = 'sawtooth';
+          osc.frequency.setValueAtTime(920, now);
+          osc.frequency.exponentialRampToValueAtTime(160, now + 0.22);
+          gain.gain.setValueAtTime(0.14, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.24);
+          osc.start(now); osc.stop(now + 0.24);
+        } else if (type === 'alarm') {
+          osc.type = 'square';
+          osc.frequency.setValueAtTime(280, now);
+          osc.frequency.setValueAtTime(220, now + 0.12);
+          gain.gain.setValueAtTime(0.07, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.24);
+          osc.start(now); osc.stop(now + 0.24);
+        } else if (type === 'win') {
+          [523, 659, 784, 1046].forEach((freq, i) => {
+            const o = this.ctx.createOscillator();
+            const g = this.ctx.createGain();
+            o.type = 'triangle';
+            o.connect(g); g.connect(this.ctx.destination);
+            o.frequency.setValueAtTime(freq, now + i * 0.11);
+            g.gain.setValueAtTime(0.14, now + i * 0.11);
+            g.gain.exponentialRampToValueAtTime(0.001, now + i * 0.11 + 0.35);
+            o.start(now + i * 0.11); o.stop(now + i * 0.11 + 0.36);
+          });
+        } else if (type === 'lose') {
+          osc.type = 'sawtooth';
+          osc.frequency.setValueAtTime(300, now);
+          osc.frequency.exponentialRampToValueAtTime(75, now + 0.7);
+          gain.gain.setValueAtTime(0.16, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.75);
+          osc.start(now); osc.stop(now + 0.75);
+        }
+      }
+    }
+    const sfx = new SoundFX();
+
+    // =========================================================================
+    // 3. STATE MANAGEMENT
+    // =========================================================================
+    let db = null;
+    let auth = null;
+    let currentUser = null;
+    let selectedColor = COLORS[0].hex;
+    let currentRoomCode = null;
+    let isHost = false;
+
+    let unsubRoom = null;
+    let unsubPlayers = null;
+    let hostTickInterval = null;
+    let playerSyncInterval = null;
+
+    // Room & Players Data
+    let roomData = null;
+    let remotePlayers = {}; // uid -> { name, color, x, y, tx, ty, interacting, emote, emoteTs, joinedAt }
+
+    // Local Player State
+    const localPlayer = {
+      x: 500, y: 340,
+      vx: 0, vy: 0,
+      facing: 0,
+      interacting: false,
+      actionPulse: 0, // incremented on Space/E press for tap actions (pickup/drop)
+      emote: '',
+      emoteTs: 0
+    };
+
+    // Host-Authoritative Game State (synced to roomData.game)
+    let hostGame = null;
+    let lastProcessedPulses = {}; // uid -> last actionPulse
+
+    // Visual Effects (Client-side)
+    const stars = Array.from({ length: 90 }, () => ({
+      x: Math.random() * WORLD_W,
+      y: Math.random() * WORLD_H,
+      s: Math.random() * 2 + 0.6,
+      sp: Math.random() * 0.6 + 0.2
+    }));
+    let particles = [];
+    let laserBeamTimer = 0;
+    let prevScore = 0;
+    let prevStatus = 'waiting';
+
+    // Input State
+    const keys = {};
+
+    // =========================================================================
+    // 4. DOM REFERENCES & UI HELPERS
+    // =========================================================================
+    const el = {
+      lobbyScreen: document.getElementById('lobbyScreen'),
+      roomScreen: document.getElementById('roomScreen'),
+      gameScreen: document.getElementById('gameScreen'),
+      connDot: document.getElementById('connDot'),
+      connText: document.getElementById('connText'),
+      muteBtn: document.getElementById('muteBtn'),
+      muteIcon: document.getElementById('muteIcon'),
+      playerNameInput: document.getElementById('playerNameInput'),
+      colorPicker: document.getElementById('colorPicker'),
+      createRoomBtn: document.getElementById('createRoomBtn'),
+      roomCodeInput: document.getElementById('roomCodeInput'),
+      joinRoomBtn: document.getElementById('joinRoomBtn'),
+      displayRoomCode: document.getElementById('displayRoomCode'),
+      copyCodeBtn: document.getElementById('copyCodeBtn'),
+      leaveRoomBtn: document.getElementById('leaveRoomBtn'),
+      playersList: document.getElementById('playersList'),
+      playerCountBadge: document.getElementById('playerCountBadge'),
+      startGameBtn: document.getElementById('startGameBtn'),
+      waitingForHostMsg: document.getElementById('waitingForHostMsg'),
+      hudHealthText: document.getElementById('hudHealthText'),
+      hudHealthBar: document.getElementById('hudHealthBar'),
+      hudWave: document.getElementById('hudWave'),
+      hudTimer: document.getElementById('hudTimer'),
+      hudScore: document.getElementById('hudScore'),
+      endOverlay: document.getElementById('endOverlay'),
+      endEmoji: document.getElementById('endEmoji'),
+      endTitle: document.getElementById('endTitle'),
+      endSubtitle: document.getElementById('endSubtitle'),
+      statScore: document.getElementById('statScore'),
+      statTasks: document.getElementById('statTasks'),
+      statCoop: document.getElementById('statCoop'),
+      statTime: document.getElementById('statTime'),
+      playAgainBtn: document.getElementById('playAgainBtn'),
+      backToRoomBtn: document.getElementById('backToRoomBtn'),
+      endWaitHost: document.getElementById('endWaitHost'),
+      canvas: document.getElementById('gameCanvas'),
+      toastContainer: document.getElementById('toastContainer')
+    };
+
+    function showToast(msg, type = 'info') {
+      const colors = {
+        info: 'bg-sky-900/95 border-sky-400/60 text-sky-100',
+        success: 'bg-emerald-900/95 border-emerald-400/60 text-emerald-100',
+        error: 'bg-rose-900/95 border-rose-400/60 text-rose-100'
+      };
+      const div = document.createElement('div');
+      div.className = `px-4 py-3 rounded-2xl border shadow-xl text-sm font-bold text-center transition-all duration-300 ${colors[type] || colors.info}`;
+      div.textContent = msg;
+      el.toastContainer.appendChild(div);
+      setTimeout(() => {
+        div.style.opacity = '0';
+        div.style.transform = 'translateY(-10px)';
+        setTimeout(() => div.remove(), 300);
+      }, 2800);
+    }
+
+    function showScreen(name) {
+      el.lobbyScreen.classList.toggle('hidden', name !== 'lobby');
+      el.roomScreen.classList.toggle('hidden', name !== 'room');
+      el.gameScreen.classList.toggle('hidden', name !== 'game');
+      if (name === 'game') resizeCanvas();
+    }
+
+    function renderColorPicker() {
+      el.colorPicker.innerHTML = '';
+      COLORS.forEach(c => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = `color-swatch w-10 h-10 rounded-full border-2 border-slate-900 ${selectedColor === c.hex ? 'selected' : ''}`;
+        btn.style.backgroundColor = c.hex;
+        btn.style.color = c.hex;
+        btn.title = c.name;
+        btn.addEventListener('click', () => {
+          selectedColor = c.hex;
+          renderColorPicker();
+        });
+        el.colorPicker.appendChild(btn);
+      });
+    }
+    renderColorPicker();
+
+    // =========================================================================
+    // 5. FIREBASE INITIALIZATION & AUTH (RULE 3: Auth BEFORE Queries)
+    // =========================================================================
+    async function initFirebase() {
+      try {
+        if (!firebaseConfig) {
+          throw new Error('חסרה תצורת שרת');
+        }
+        const app = initializeApp(firebaseConfig);
+        db = getFirestore(app);
+        auth = getAuth(app);
+
+        if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
+          await signInWithCustomToken(auth, __initial_auth_token);
+        } else {
+          await signInAnonymously(auth);
         }
 
-        function closeGame() {
-            // 1. מרוקנים את החלון (כדי שהמשחק יעצור לגמרי והטיימרים שלו יתאפסו)
-            document.getElementById('game-frame').src = "";
-            // 2. מעלימים את אזור המשחק
-            document.getElementById('game-container').style.display = 'none';
-            // 3. מחזירים את התפריט
-            document.getElementById('menu-container').style.display = 'block';
-        }
-    </script>
+        currentUser = auth.currentUser;
+        if (!currentUser) throw new Error('אימות נכשל');
 
+        el.connDot.className = 'w-2 h-2 rounded-full bg-emerald-400';
+        el.connText.textContent = 'מחובר אונליין';
+        el.createRoomBtn.disabled = false;
+        el.joinRoomBtn.disabled = false;
+      } catch (err) {
+        console.error('Firebase init error:', err);
+        el.connDot.className = 'w-2 h-2 rounded-full bg-rose-500';
+        el.connText.textContent = 'שגיאת חיבור';
+        showToast('לא ניתן להתחבר לשרת האונליין', 'error');
+      }
+    }
+
+    // Strict Firestore Paths (RULE 1)
+    function roomDocRef(code) {
+      return doc(db, 'artifacts', appId, 'public', 'data', 'rooms', code);
+    }
+    function playersColRef(code) {
+      return collection(db, 'artifacts', appId, 'public', 'data', `players_${code}`);
+    }
+    function playerDocRef(code, uid) {
+      return doc(db, 'artifacts', appId, 'public', 'data', `players_${code}`, uid);
+    }
+
+    function generateRoomCode() {
+      const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+      let code = '';
+      for (let i = 0; i < 4; i++) {
+        code += chars[Math.floor(Math.random() * chars.length)];
+      }
+      return code;
+    }
+
+    // =========================================================================
+    // 6. ROOM MANAGEMENT (CREATE / JOIN / LEAVE)
+    // =========================================================================
+    async function createRoom() {
+      if (!currentUser) return;
+      const name = el.playerNameInput.value.trim() || `אסטרונאוט ${Math.floor(Math.random() * 90 + 10)}`;
+      el.createRoomBtn.disabled = true;
+
+      try {
+        const code = generateRoomCode();
+        await setDoc(roomDocRef(code), {
+          code,
+          hostId: currentUser.uid,
+          status: 'waiting',
+          createdAt: Date.now(),
+          game: null
+        });
+
+        await setDoc(playerDocRef(code, currentUser.uid), {
+          uid: currentUser.uid,
+          name,
+          color: selectedColor,
+          x: 500,
+          y: 340,
+          interacting: false,
+          actionPulse: 0,
+          emote: '',
+          emoteTs: 0,
+          joinedAt: Date.now()
+        });
+
+        enterRoom(code, true);
+        showToast(`חדר ${code} נוצר! שתפו את הקוד עם חברים`, 'success');
+      } catch (err) {
+        console.error(err);
+        showToast('שגיאה ביצירת החדר', 'error');
+      } finally {
+        el.createRoomBtn.disabled = false;
+      }
+    }
+
+    async function joinRoom() {
+      if (!currentUser) return;
+      const code = el.roomCodeInput.value.trim().toUpperCase();
+      if (code.length !== 4) {
+        showToast('יש להזין קוד חדר בן 4 תווים', 'error');
+        return;
+      }
+      const name = el.playerNameInput.value.trim() || `אסטרונאוט ${Math.floor(Math.random() * 90 + 10)}`;
+      el.joinRoomBtn.disabled = true;
+
+      try {
+        const snap = await getDoc(roomDocRef(code));
+        if (!snap.exists()) {
+          showToast('חדר לא נמצא! בדקו את הקוד', 'error');
+          return;
+        }
+        const data = snap.data();
+        if (data.status === 'playing') {
+          showToast('המשחק בחדר זה כבר התחיל', 'error');
+          return;
+        }
+
+        await setDoc(playerDocRef(code, currentUser.uid), {
+          uid: currentUser.uid,
+          name,
+          color: selectedColor,
+          x: 460 + Math.random() * 80,
+          y: 310 + Math.random() * 60,
+          interacting: false,
+          actionPulse: 0,
+          emote: '',
+          emoteTs: 0,
+          joinedAt: Date.now()
+        });
+
+        enterRoom(code, data.hostId === currentUser.uid);
+        showToast(`הצטרפת לחדר ${code}!`, 'success');
+      } catch (err) {
+        console.error(err);
+        showToast('שגיאה בהצטרפות לחדר', 'error');
+      } finally {
+        el.joinRoomBtn.disabled = false;
+      }
+    }
+
+    function enterRoom(code, hostFlag) {
+      currentRoomCode = code;
+      isHost = hostFlag;
+      el.displayRoomCode.textContent = code;
+      showScreen('room');
+
+      // Subscribe to Room document
+      if (unsubRoom) unsubRoom();
+      unsubRoom = onSnapshot(
+        roomDocRef(code),
+        (snap) => {
+          if (!snap.exists()) {
+            showToast('החדר נסגר', 'info');
+            leaveRoom(false);
+            return;
+          }
+          roomData = snap.data();
+          isHost = roomData.hostId === currentUser.uid;
+          handleRoomUpdate();
+        },
+        (err) => {
+          console.error('Room snapshot error:', err);
+          showToast('אבד הקשר עם החדר', 'error');
+        }
+      );
+
+      // Subscribe to Players collection
+      if (unsubPlayers) unsubPlayers();
+      unsubPlayers = onSnapshot(
+        playersColRef(code),
+        (snap) => {
+          const nextMap = {};
+          snap.forEach((d) => {
+            const p = d.data();
+            const existing = remotePlayers[p.uid];
+            nextMap[p.uid] = {
+              ...p,
+              // Smooth interpolation target vs display coords
+              dx: existing ? existing.dx : p.x,
+              dy: existing ? existing.dy : p.y
+            };
+          });
+          remotePlayers = nextMap;
+          renderPlayersList();
+        },
+        (err) => {
+          console.error('Players snapshot error:', err);
+        }
+      );
+    }
+
+    async function leaveRoom(deleteSelf = true) {
+      stopLoops();
+      const code = currentRoomCode;
+      currentRoomCode = null;
+      roomData = null;
+      remotePlayers = {};
+
+      if (unsubRoom) { unsubRoom(); unsubRoom = null; }
+      if (unsubPlayers) { unsubPlayers(); unsubPlayers = null; }
+
+      if (deleteSelf && code && currentUser) {
+        try {
+          await deleteDoc(playerDocRef(code, currentUser.uid));
+        } catch (_) {}
+      }
+      showScreen('lobby');
+    }
+
+    function renderPlayersList() {
+      const list = Object.values(remotePlayers).sort((a, b) => (a.joinedAt || 0) - (b.joinedAt || 0));
+      el.playerCountBadge.textContent = `${list.length} / 4 שחקנים`;
+      el.playersList.innerHTML = '';
+
+      list.forEach((p) => {
+        const isRoomHost = roomData && roomData.hostId === p.uid;
+        const isMe = currentUser && p.uid === currentUser.uid;
+        const card = document.createElement('div');
+        card.className = 'flex items-center justify-between p-3.5 rounded-2xl bg-slate-900/80 border border-slate-700/80';
+        card.innerHTML = `
+          <div class="flex items-center gap-3">
+            <div class="w-10 h-10 rounded-full flex items-center justify-center font-black text-slate-950 shadow-md" style="background:${p.color}">
+              🧑‍🚀
+            </div>
+            <div>
+              <div class="font-bold text-white text-sm flex items-center gap-1.5">
+                <span>${escapeHtml(p.name)}</span>
+                ${isMe ? '<span class="text-[10px] px-1.5 py-0.5 rounded bg-sky-500/20 text-sky-300">אתה</span>' : ''}
+              </div>
+              <div class="text-xs text-slate-400">מוכן למשימה</div>
+            </div>
+          </div>
+          ${isRoomHost ? '<span class="text-xs font-extrabold px-2.5 py-1 rounded-full bg-amber-500/20 border border-amber-400/40 text-amber-300">👑 מארח</span>' : ''}
+        `;
+        el.playersList.appendChild(card);
+      });
+
+      el.startGameBtn.classList.toggle('hidden', !isHost);
+      el.waitingForHostMsg.classList.toggle('hidden', isHost);
+    }
+
+    function escapeHtml(str) {
+      return String(str).replace(/[&<>"']/g, s => ({
+        '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+      }[s]));
+    }
+
+    // =========================================================================
+    // 7. HOST GAME ENGINE & CO-OP LOGIC
+    // =========================================================================
+    function createInitialGameState() {
+      return {
+        health: 100,
+        timeLeft: GAME_DURATION,
+        wave: 1,
+        score: 0,
+        coreNeedsCell: true,
+        oxygenBroken: false,
+        oxygenProgress: 0,
+        meteorActive: false,
+        meteorTimer: 0,
+        meteorProgress: 0,
+        fires: [], // { id, x, y, hp }
+        floorItems: [], // { id, type: 'cell'|'extinguisher', x, y }
+        holdings: {}, // uid -> 'cell' | 'extinguisher' | null
+        coopActiveOn: null, // 'oxygen' | 'shield' | 'fire' | null
+        stats: { tasks: 0, coop: 0 }
+      };
+    }
+
+    async function startGame() {
+      if (!isHost || !currentRoomCode || !currentUser) return;
+      sfx.init();
+      hostGame = createInitialGameState();
+      lastProcessedPulses = {};
+      localPlayer.x = 500;
+      localPlayer.y = 340;
+
+      await updateDoc(roomDocRef(currentRoomCode), {
+        status: 'playing',
+        game: hostGame
+      });
+    }
+
+    function handleRoomUpdate() {
+      if (!roomData) return;
+      const status = roomData.status;
+
+      if (status === 'waiting') {
+        stopLoops();
+        el.endOverlay.classList.add('hidden');
+        showScreen('room');
+        renderPlayersList();
+      } else if (status === 'playing') {
+        el.endOverlay.classList.add('hidden');
+        showScreen('game');
+        startLoops();
+        updateHUD();
+      } else if (status === 'won' || status === 'lost') {
+        stopLoops();
+        showScreen('game');
+        updateHUD();
+        showEndScreen(status === 'won');
+      }
+
+      if (status !== prevStatus) {
+        if (status === 'won') {
+          sfx.play('win');
+          spawnConfetti();
+        } else if (status === 'lost') {
+          sfx.play('lose');
+        }
+        prevStatus = status;
+      }
+
+      if (roomData.game && roomData.game.score > prevScore) {
+        sfx.play('success');
+      }
+      if (roomData.game) prevScore = roomData.game.score;
+    }
+
+    function startLoops() {
+      if (!playerSyncInterval) {
+        playerSyncInterval = setInterval(syncLocalPlayerToFirestore, 75);
+      }
+      if (isHost && !hostTickInterval) {
+        hostTickInterval = setInterval(runHostTick, 100);
+      }
+    }
+
+    function stopLoops() {
+      if (playerSyncInterval) { clearInterval(playerSyncInterval); playerSyncInterval = null; }
+      if (hostTickInterval) { clearInterval(hostTickInterval); hostTickInterval = null; }
+    }
+
+    async function syncLocalPlayerToFirestore() {
+      if (!currentUser || !currentRoomCode || !roomData || roomData.status !== 'playing') return;
+      try {
+        await updateDoc(playerDocRef(currentRoomCode, currentUser.uid), {
+          x: Math.round(localPlayer.x),
+          y: Math.round(localPlayer.y),
+          interacting: localPlayer.interacting,
+          actionPulse: localPlayer.actionPulse,
+          emote: localPlayer.emote,
+          emoteTs: localPlayer.emoteTs
+        });
+      } catch (_) {}
+    }
+
+    function dist(x1, y1, x2, y2) {
+      return Math.hypot(x1 - x2, y1 - y2);
+    }
+
+    async function runHostTick() {
+      if (!isHost || !hostGame || !currentRoomCode || !currentUser) return;
+      const dt = 0.1; // 100ms tick
+      const players = Object.values(remotePlayers);
+      const pCount = Math.max(1, players.length);
+
+      // 1. Timer & Wave Progression
+      hostGame.timeLeft = Math.max(0, hostGame.timeLeft - dt);
+      if (hostGame.timeLeft > 120) hostGame.wave = 1;
+      else if (hostGame.timeLeft > 60) hostGame.wave = 2;
+      else hostGame.wave = 3;
+
+      if (hostGame.timeLeft <= 0) {
+        await updateDoc(roomDocRef(currentRoomCode), { status: 'won', game: hostGame });
+        return;
+      }
+
+      // 2. Dynamic Difficulty Spawner (scales with players & wave)
+      const diffMult = (0.75 + pCount * 0.22) * (1 + (hostGame.wave - 1) * 0.35);
+
+      if (!hostGame.coreNeedsCell && Math.random() < 0.012 * diffMult) {
+        hostGame.coreNeedsCell = true;
+      }
+      if (!hostGame.oxygenBroken && Math.random() < 0.011 * diffMult) {
+        hostGame.oxygenBroken = true;
+        hostGame.oxygenProgress = 0;
+      }
+      if (!hostGame.meteorActive && hostGame.wave >= 1 && Math.random() < 0.009 * diffMult) {
+        hostGame.meteorActive = true;
+        hostGame.meteorTimer = 14 - hostGame.wave * 1.5;
+        hostGame.meteorProgress = 0;
+      }
+      if (hostGame.fires.length < Math.min(3, pCount + 1) && Math.random() < 0.008 * diffMult) {
+        hostGame.fires.push({
+          id: 'f_' + Date.now() + '_' + Math.floor(Math.random() * 999),
+          x: 260 + Math.random() * 480,
+          y: 230 + Math.random() * 210,
+          hp: 100
+        });
+      }
+
+      // 3. Process Tap Actions (Pickup / Drop / Deliver Cell)
+      players.forEach((p) => {
+        const lastPulse = lastProcessedPulses[p.uid] || 0;
+        if (p.actionPulse > lastPulse) {
+          lastProcessedPulses[p.uid] = p.actionPulse;
+          const held = hostGame.holdings[p.uid] || null;
+
+          // Deliver energy cell to Core
+          if (held === 'cell' && hostGame.coreNeedsCell && dist(p.x, p.y, STATIONS.core.x, STATIONS.core.y) < 85) {
+            hostGame.holdings[p.uid] = null;
+            hostGame.coreNeedsCell = false;
+            hostGame.score += 120;
+            hostGame.health = Math.min(100, hostGame.health + 4);
+            hostGame.stats.tasks += 1;
+            return;
+          }
+
+          // Pickup from Storage
+          if (!held && dist(p.x, p.y, STATIONS.storage.x, STATIONS.storage.y) < 80) {
+            hostGame.holdings[p.uid] = 'cell';
+            return;
+          }
+
+          // Pickup from Extinguisher Rack
+          if (!held && dist(p.x, p.y, STATIONS.extinguisherRack.x, STATIONS.extinguisherRack.y) < 80) {
+            hostGame.holdings[p.uid] = 'extinguisher';
+            return;
+          }
+
+          // Pickup floor item
+          if (!held) {
+            const idx = hostGame.floorItems.findIndex(it => dist(p.x, p.y, it.x, it.y) < 55);
+            if (idx !== -1) {
+              hostGame.holdings[p.uid] = hostGame.floorItems[idx].type;
+              hostGame.floorItems.splice(idx, 1);
+              return;
+            }
+          }
+
+          // Drop held item on floor (for teammates!)
+          if (held) {
+            // Don't drop if actively extinguishing a nearby fire
+            const nearFire = hostGame.fires.some(f => dist(p.x, p.y, f.x, f.y) < 85);
+            if (!(held === 'extinguisher' && nearFire)) {
+              hostGame.floorItems.push({
+                id: 'it_' + Date.now() + '_' + Math.floor(Math.random() * 999),
+                type: held,
+                x: Math.max(120, Math.min(880, p.x)),
+                y: Math.max(120, Math.min(520, p.y))
+              });
+              hostGame.holdings[p.uid] = null;
+            }
+          }
+        }
+      });
+
+      // 4. Process Continuous Interactions & Co-op x2 Bonus
+      hostGame.coopActiveOn = null;
+
+      // Oxygen Generator Repair
+      if (hostGame.oxygenBroken) {
+        const helpers = players.filter(p => p.interacting && dist(p.x, p.y, STATIONS.oxygen.x, STATIONS.oxygen.y) < 88);
+        if (helpers.length > 0) {
+          const isCoop = helpers.length >= 2;
+          if (isCoop) hostGame.coopActiveOn = 'oxygen';
+          hostGame.oxygenProgress += (isCoop ? 65 : 30) * dt;
+          if (hostGame.oxygenProgress >= 100) {
+            hostGame.oxygenBroken = false;
+            hostGame.oxygenProgress = 0;
+            hostGame.score += isCoop ? 180 : 120;
+            hostGame.health = Math.min(100, hostGame.health + 4);
+            hostGame.stats.tasks += 1;
+            if (isCoop) hostGame.stats.coop += 1;
+          }
+        }
+      }
+
+      // Meteor Shield Intercept
+      if (hostGame.meteorActive) {
+        hostGame.meteorTimer -= dt;
+        const helpers = players.filter(p => p.interacting && dist(p.x, p.y, STATIONS.shield.x, STATIONS.shield.y) < 85);
+        if (helpers.length > 0) {
+          const isCoop = helpers.length >= 2;
+          if (isCoop) hostGame.coopActiveOn = 'shield';
+          hostGame.meteorProgress += (isCoop ? 85 : 42) * dt;
+          if (hostGame.meteorProgress >= 100) {
+            hostGame.meteorActive = false;
+            hostGame.meteorProgress = 0;
+            hostGame.score += isCoop ? 200 : 140;
+            hostGame.stats.tasks += 1;
+            if (isCoop) hostGame.stats.coop += 1;
+          }
+        }
+        if (hostGame.meteorTimer <= 0 && hostGame.meteorActive) {
+          // Meteor hit!
+          hostGame.meteorActive = false;
+          hostGame.meteorProgress = 0;
+          hostGame.health = Math.max(0, hostGame.health - 15);
+        }
+      }
+
+      // Extinguishing Fires
+      for (let i = hostGame.fires.length - 1; i >= 0; i--) {
+        const f = hostGame.fires[i];
+        const helpers = players.filter(p =>
+          p.interacting &&
+          hostGame.holdings[p.uid] === 'extinguisher' &&
+          dist(p.x, p.y, f.x, f.y) < 90
+        );
+        if (helpers.length > 0) {
+          const isCoop = helpers.length >= 2;
+          if (isCoop) hostGame.coopActiveOn = f.id;
+          f.hp -= (isCoop ? 85 : 42) * dt;
+          if (f.hp <= 0) {
+            hostGame.fires.splice(i, 1);
+            hostGame.score += isCoop ? 160 : 110;
+            hostGame.stats.tasks += 1;
+            if (isCoop) hostGame.stats.coop += 1;
+          }
+        }
+      }
+
+      // 5. Passive Ship Integrity Drain from Active Hazards
+      let drain = 0;
+      if (hostGame.coreNeedsCell) drain += 0.9;
+      if (hostGame.oxygenBroken) drain += 1.0;
+      drain += hostGame.fires.length * 1.1;
+      hostGame.health = Math.max(0, hostGame.health - drain * dt);
+
+      if (hostGame.health <= 0) {
+        await updateDoc(roomDocRef(currentRoomCode), { status: 'lost', game: hostGame });
+        return;
+      }
+
+      // 6. Push Host State to Firestore
+      try {
+        await updateDoc(roomDocRef(currentRoomCode), { game: hostGame });
+      } catch (err) {
+        console.error('Host tick write error:', err);
+      }
+    }
+
+    // =========================================================================
+    // 8. HUD & END SCREEN
+    // =========================================================================
+    function updateHUD() {
+      if (!roomData || !roomData.game) return;
+      const g = roomData.game;
+      const hp = Math.round(g.health);
+      el.hudHealthText.textContent = `${hp}%`;
+      el.hudHealthBar.style.width = `${hp}%`;
+
+      if (hp > 55) {
+        el.hudHealthBar.className = 'h-full bg-gradient-to-l from-emerald-400 to-teal-500 transition-all duration-200';
+        el.hudHealthText.className = 'text-emerald-400';
+      } else if (hp > 25) {
+        el.hudHealthBar.className = 'h-full bg-gradient-to-l from-amber-400 to-orange-500 transition-all duration-200';
+        el.hudHealthText.className = 'text-amber-400';
+      } else {
+        el.hudHealthBar.className = 'h-full bg-gradient-to-l from-rose-500 to-red-600 transition-all duration-200 danger-pulse';
+        el.hudHealthText.className = 'text-rose-400';
+      }
+
+      el.hudWave.textContent = `${g.wave} / 3`;
+      const mins = Math.floor(g.timeLeft / 60);
+      const secs = Math.floor(g.timeLeft % 60);
+      el.hudTimer.textContent = `${String(mins).padStart(2, '0')}:${String(secs).padStart(2, '0')}`;
+      el.hudScore.textContent = g.score;
+    }
+
+    function showEndScreen(won) {
+      const g = roomData?.game || createInitialGameState();
+      el.endOverlay.classList.remove('hidden');
+      el.endEmoji.textContent = won ? '🏆' : '💥';
+      el.endTitle.textContent = won ? 'קפיצת על-חלל הושלמה!' : 'החללית הושבתה!';
+      el.endSubtitle.textContent = won
+        ? 'עבודת צוות מדהימה! הצלתם את תחנת חלל 404.'
+        : 'התקלות גברו עליכם... נסו שוב ותאמו עמדות!';
+
+      el.statScore.textContent = g.score;
+      el.statTasks.textContent = g.stats?.tasks || 0;
+      el.statCoop.textContent = g.stats?.coop || 0;
+      const survived = Math.round(GAME_DURATION - g.timeLeft);
+      const m = Math.floor(survived / 60);
+      const s = survived % 60;
+      el.statTime.textContent = `${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
+
+      el.playAgainBtn.classList.toggle('hidden', !isHost);
+      el.endWaitHost.classList.toggle('hidden', isHost);
+    }
+
+    // =========================================================================
+    // 9. CANVAS RENDERER & 60FPS CLIENT LOOP
+    // =========================================================================
+    const ctx = el.canvas.getContext('2d');
+
+    function resizeCanvas() {
+      const rect = el.canvas.parentElement.getBoundingClientRect();
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      el.canvas.width = Math.max(1, Math.floor(rect.width * dpr));
+      el.canvas.height = Math.max(1, Math.floor(rect.height * dpr));
+    }
+    window.addEventListener('resize', resizeCanvas);
+
+    function spawnParticle(x, y, color, vx, vy, life = 30, size = 4) {
+      particles.push({ x, y, color, vx, vy, life, maxLife: life, size });
+    }
+
+    function spawnConfetti() {
+      for (let i = 0; i < 80; i++) {
+        spawnParticle(
+          WORLD_W / 2, WORLD_H / 2,
+          COLORS[i % COLORS.length].hex,
+          (Math.random() - 0.5) * 14,
+          (Math.random() - 0.5) * 14,
+          90, 6
+        );
+      }
+    }
+
+    function updateLocalMovement() {
+      if (!roomData || roomData.status !== 'playing') return;
+      let dx = 0, dy = 0;
+      if (keys['ArrowUp'] || keys['KeyW']) dy -= 1;
+      if (keys['ArrowDown'] || keys['KeyS']) dy += 1;
+      if (keys['ArrowLeft'] || keys['KeyA']) dx -= 1;
+      if (keys['ArrowRight'] || keys['KeyD']) dx += 1;
+
+      if (dx !== 0 && dy !== 0) {
+        dx *= 0.7071;
+        dy *= 0.7071;
+      }
+
+      const speed = 4.6;
+      localPlayer.x = Math.max(SHIP_BOUNDS.x + 26, Math.min(SHIP_BOUNDS.x + SHIP_BOUNDS.w - 26, localPlayer.x + dx * speed));
+      localPlayer.y = Math.max(SHIP_BOUNDS.y + 26, Math.min(SHIP_BOUNDS.y + SHIP_BOUNDS.h - 26, localPlayer.y + dy * speed));
+      localPlayer.interacting = Boolean(keys['Space'] || keys['KeyE'] || keys['TouchAction']);
+    }
+
+    function renderGame() {
+      if (!el.gameScreen.classList.contains('hidden')) {
+        updateLocalMovement();
+        drawFrame();
+      }
+      requestAnimationFrame(renderGame);
+    }
+
+    function drawFrame() {
+      const cw = el.canvas.width;
+      const ch = el.canvas.height;
+      if (cw === 0 || ch === 0) return;
+
+      ctx.save();
+      ctx.scale(cw / WORLD_W, ch / WORLD_H);
+
+      // 1. Deep Space Background & Moving Stars
+      ctx.fillStyle = '#050814';
+      ctx.fillRect(0, 0, WORLD_W, WORLD_H);
+
+      const warpSpeed = roomData?.status === 'won' ? 14 : 1;
+      ctx.fillStyle = '#e2e8f0';
+      stars.forEach(st => {
+        st.x -= st.sp * warpSpeed;
+        if (st.x < 0) { st.x = WORLD_W; st.y = Math.random() * WORLD_H; }
+        ctx.globalAlpha = 0.4 + st.s * 0.25;
+        ctx.fillRect(st.x, st.y, warpSpeed > 1 ? st.s * 6 : st.s, st.s);
+      });
+      ctx.globalAlpha = 1;
+
+      // 2. Spaceship Hull & Floor Grid
+      ctx.fillStyle = '#0f172a';
+      ctx.strokeStyle = '#38bdf8';
+      ctx.lineWidth = 4;
+      roundRect(ctx, SHIP_BOUNDS.x, SHIP_BOUNDS.y, SHIP_BOUNDS.w, SHIP_BOUNDS.h, 36);
+      ctx.fill();
+      ctx.stroke();
+
+      // Subtle floor grid
+      ctx.strokeStyle = 'rgba(56, 189, 248, 0.08)';
+      ctx.lineWidth = 1;
+      for (let gx = SHIP_BOUNDS.x + 40; gx < SHIP_BOUNDS.x + SHIP_BOUNDS.w; gx += 40) {
+        ctx.beginPath(); ctx.moveTo(gx, SHIP_BOUNDS.y); ctx.lineTo(gx, SHIP_BOUNDS.y + SHIP_BOUNDS.h); ctx.stroke();
+      }
+      for (let gy = SHIP_BOUNDS.y + 40; gy < SHIP_BOUNDS.y + SHIP_BOUNDS.h; gy += 40) {
+        ctx.beginPath(); ctx.moveTo(SHIP_BOUNDS.x, gy); ctx.lineTo(SHIP_BOUNDS.x + SHIP_BOUNDS.w, gy); ctx.stroke();
+      }
+
+      const g = roomData?.game;
+      if (!g) { ctx.restore(); return; }
+
+      // 3. Draw 4 Workstations + Storage
+      drawStation(STATIONS.core, g.coreNeedsCell, 0, g.coreNeedsCell ? 'דרוש תא אנרגיה!' : 'תקין');
+      drawStation(STATIONS.oxygen, g.oxygenBroken, g.oxygenProgress, g.oxygenBroken ? 'דליפת חמצן!' : 'תקין');
+      drawStation(STATIONS.shield, g.meteorActive, g.meteorProgress, g.meteorActive ? `מטאור! ${Math.ceil(g.meteorTimer)}ש` : 'מוכן');
+      drawStation(STATIONS.storage, false, 0, 'קח תא [רווח]');
+      drawStation(STATIONS.extinguisherRack, false, 0, 'קח מטף [רווח]');
+
+      // 4. Draw Floor Items
+      (g.floorItems || []).forEach(it => {
+        ctx.save();
+        ctx.beginPath();
+        ctx.arc(it.x, it.y, 18, 0, Math.PI * 2);
+        ctx.fillStyle = it.type === 'cell' ? 'rgba(250, 204, 21, 0.25)' : 'rgba(239, 68, 68, 0.25)';
+        ctx.fill();
+        ctx.strokeStyle = it.type === 'cell' ? '#facc15' : '#ef4444';
+        ctx.lineWidth = 2;
+        ctx.stroke();
+        ctx.font = '20px Heebo';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText(it.type === 'cell' ? '🔋' : '🧯', it.x, it.y + 1);
+        ctx.restore();
+      });
+
+      // 5. Draw Fires
+      (g.fires || []).forEach(f => {
+        if (Math.random() < 0.35) {
+          spawnParticle(f.x + (Math.random() - 0.5) * 20, f.y, '#f97316', (Math.random() - 0.5) * 1.5, -1.5 - Math.random() * 2, 22, 5);
+        }
+        ctx.save();
+        ctx.beginPath();
+        ctx.arc(f.x, f.y, 26, 0, Math.PI * 2);
+        ctx.fillStyle = 'rgba(239, 68, 68, 0.28)';
+        ctx.fill();
+        ctx.font = '28px Heebo';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText('🔥', f.x, f.y);
+        // Fire HP bar
+        ctx.fillStyle = '#1e293b';
+        ctx.fillRect(f.x - 24, f.y + 28, 48, 6);
+        ctx.fillStyle = '#ef4444';
+        ctx.fillRect(f.x - 24, f.y + 28, 48 * (f.hp / 100), 6);
+        ctx.restore();
+      });
+
+      // 6. Co-op x2 Visual Link Effect
+      if (g.coopActiveOn) {
+        ctx.save();
+        ctx.font = '900 18px Heebo';
+        ctx.fillStyle = '#fde047';
+        ctx.textAlign = 'center';
+        ctx.fillText('✨ שיתוף פעולה x2! ✨', WORLD_W / 2, 54);
+        ctx.restore();
+      }
+
+      // 7. Draw Players (with smooth Lerp for remote players)
+      const now = Date.now();
+      Object.values(remotePlayers).forEach(p => {
+        const isMe = currentUser && p.uid === currentUser.uid;
+        let px, py;
+        if (isMe) {
+          px = localPlayer.x;
+          py = localPlayer.y;
+        } else {
+          p.dx += (p.x - p.dx) * 0.25;
+          p.dy += (p.y - p.dy) * 0.25;
+          px = p.dx;
+          py = p.dy;
+        }
+
+        const held = g.holdings ? g.holdings[p.uid] : null;
+        drawAstronaut(px, py, p.color, p.name, held, p.interacting || (isMe && localPlayer.interacting), isMe);
+
+        // Emote Speech Bubble
+        const em = isMe ? localPlayer.emote : p.emote;
+        const emTs = isMe ? localPlayer.emoteTs : p.emoteTs;
+        if (em && now - emTs < 3000) {
+          drawEmoteBubble(px, py - 46, em);
+        }
+      });
+
+      // 8. Update & Draw Particles
+      for (let i = particles.length - 1; i >= 0; i--) {
+        const pt = particles[i];
+        pt.x += pt.vx;
+        pt.y += pt.vy;
+        pt.life--;
+        if (pt.life <= 0) { particles.splice(i, 1); continue; }
+        ctx.globalAlpha = pt.life / pt.maxLife;
+        ctx.fillStyle = pt.color;
+        ctx.beginPath();
+        ctx.arc(pt.x, pt.y, pt.size, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      ctx.globalAlpha = 1;
+
+      ctx.restore();
+    }
+
+    function drawStation(st, alertActive, progress, subText) {
+      ctx.save();
+      const pulse = alertActive ? (Math.sin(Date.now() / 140) * 0.5 + 0.5) : 0;
+
+      // Alert glow ring
+      if (alertActive) {
+        ctx.beginPath();
+        ctx.arc(st.x, st.y, st.r + 8 + pulse * 8, 0, Math.PI * 2);
+        ctx.fillStyle = `rgba(239, 68, 68, ${0.18 + pulse * 0.22})`;
+        ctx.fill();
+      }
+
+      // Base circle
+      ctx.beginPath();
+      ctx.arc(st.x, st.y, st.r, 0, Math.PI * 2);
+      ctx.fillStyle = '#1e293b';
+      ctx.fill();
+      ctx.lineWidth = alertActive ? 4 : 2.5;
+      ctx.strokeStyle = alertActive ? '#ef4444' : st.color;
+      ctx.stroke();
+
+      // Progress ring
+      if (progress > 0) {
+        ctx.beginPath();
+        ctx.arc(st.x, st.y, st.r + 4, -Math.PI / 2, -Math.PI / 2 + (Math.PI * 2 * (progress / 100)));
+        ctx.strokeStyle = '#38bdf8';
+        ctx.lineWidth = 6;
+        ctx.stroke();
+      }
+
+      // Icon
+      ctx.font = '28px Heebo';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText(st.icon, st.x, st.y - 6);
+
+      // Station Name
+      ctx.font = '700 13px Heebo';
+      ctx.fillStyle = '#f8fafc';
+      ctx.fillText(st.name, st.x, st.y + 22);
+
+      // Status Subtext
+      ctx.font = '700 12px Heebo';
+      ctx.fillStyle = alertActive ? '#fca5a5' : '#94a3b8';
+      ctx.fillText(subText, st.x, st.y + st.r + 16);
+
+      ctx.restore();
+    }
+
+    function drawAstronaut(x, y, color, name, heldItem, interacting, isMe) {
+      ctx.save();
+      // Interaction ring
+      if (interacting) {
+        ctx.beginPath();
+        ctx.arc(x, y, 28, 0, Math.PI * 2);
+        ctx.strokeStyle = '#38bdf8';
+        ctx.lineWidth = 3;
+        ctx.stroke();
+      }
+
+      // Body
+      ctx.beginPath();
+      ctx.arc(x, y, 20, 0, Math.PI * 2);
+      ctx.fillStyle = color || '#38bdf8';
+      ctx.fill();
+      ctx.lineWidth = isMe ? 3 : 2;
+      ctx.strokeStyle = isMe ? '#ffffff' : '#0f172a';
+      ctx.stroke();
+
+      // Visor
+      ctx.beginPath();
+      ctx.ellipse(x, y - 4, 11, 7, 0, 0, Math.PI * 2);
+      ctx.fillStyle = '#0f172a';
+      ctx.fill();
+      ctx.beginPath();
+      ctx.ellipse(x - 3, y - 6, 4, 2, 0, 0, Math.PI * 2);
+      ctx.fillStyle = 'rgba(255,255,255,0.65)';
+      ctx.fill();
+
+      // Held Item badge
+      if (heldItem) {
+        ctx.font = '20px Heebo';
+        ctx.textAlign = 'center';
+        ctx.fillText(heldItem === 'cell' ? '🔋' : '🧯', x + 20, y - 14);
+      }
+
+      // Name label
+      ctx.font = '700 12px Heebo';
+      ctx.fillStyle = '#f8fafc';
+      ctx.textAlign = 'center';
+      ctx.fillText(name || '', x, y + 34);
+      ctx.restore();
+    }
+
+    function drawEmoteBubble(x, y, text) {
+      ctx.save();
+      ctx.font = '700 13px Heebo';
+      const w = Math.max(58, ctx.measureText(text).width + 20);
+      ctx.fillStyle = 'rgba(255, 255, 255, 0.95)';
+      roundRect(ctx, x - w / 2, y - 16, w, 28, 12);
+      ctx.fill();
+      ctx.fillStyle = '#0f172a';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText(text, x, y - 2);
+      ctx.restore();
+    }
+
+    function roundRect(ctx, x, y, w, h, r) {
+      ctx.beginPath();
+      ctx.moveTo(x + r, y);
+      ctx.arcTo(x + w, y, x + w, y + h, r);
+      ctx.arcTo(x + w, y + h, x, y + h, r);
+      ctx.arcTo(x, y + h, x, y, r);
+      ctx.arcTo(x, y, x + w, y, r);
+      ctx.closePath();
+    }
+
+    // =========================================================================
+    // 10. EVENT LISTENERS (KEYBOARD, TOUCH, BUTTONS)
+    // =========================================================================
+    function triggerEmote(text) {
+      localPlayer.emote = text;
+      localPlayer.emoteTs = Date.now();
+      sfx.play('pickup');
+    }
+
+    window.addEventListener('keydown', (e) => {
+      if (['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'Space'].includes(e.code)) {
+        if (!el.gameScreen.classList.contains('hidden')) e.preventDefault();
+      }
+      if (!keys[e.code] && (e.code === 'Space' || e.code === 'KeyE')) {
+        localPlayer.actionPulse += 1;
+        sfx.play('pickup');
+      }
+      keys[e.code] = true;
+
+      if (!el.gameScreen.classList.contains('hidden')) {
+        if (e.key === '1') triggerEmote('עזרה!');
+        if (e.key === '2') triggerEmote('בדרך!');
+        if (e.key === '3') triggerEmote('יפה!');
+        if (e.key === '4') triggerEmote('אש!');
+      }
+    });
+
+    window.addEventListener('keyup', (e) => {
+      keys[e.code] = false;
+    });
+
+    // Quick-chat buttons
+    document.querySelectorAll('.emote-btn').forEach(btn => {
+      btn.addEventListener('click', () => triggerEmote(btn.dataset.emote));
+    });
+
+    // Touch controls binding
+    function bindTouch(id, keyCode, isAction = false) {
+      const btn = document.getElementById(id);
+      if (!btn) return;
+      const start = (e) => {
+        e.preventDefault();
+        if (isAction && !keys[keyCode]) {
+          localPlayer.actionPulse += 1;
+          sfx.play('pickup');
+        }
+        keys[keyCode] = true;
+      };
+      const end = (e) => { e.preventDefault(); keys[keyCode] = false; };
+      btn.addEventListener('touchstart', start, { passive: false });
+      btn.addEventListener('touchend', end, { passive: false });
+      btn.addEventListener('mousedown', start);
+      btn.addEventListener('mouseup', end);
+      btn.addEventListener('mouseleave', end);
+    }
+    bindTouch('tUp', 'ArrowUp');
+    bindTouch('tDown', 'ArrowDown');
+    bindTouch('tLeft', 'ArrowLeft');
+    bindTouch('tRight', 'ArrowRight');
+    bindTouch('tAction', 'TouchAction', true);
+
+    // UI Buttons
+    el.createRoomBtn.addEventListener('click', createRoom);
+    el.joinRoomBtn.addEventListener('click', joinRoom);
+    el.leaveRoomBtn.addEventListener('click', () => leaveRoom(true));
+    el.startGameBtn.addEventListener('click', startGame);
+    el.playAgainBtn.addEventListener('click', startGame);
+    el.backToRoomBtn.addEventListener('click', async () => {
+      if (isHost && currentRoomCode) {
+        await updateDoc(roomDocRef(currentRoomCode), { status: 'waiting', game: null });
+      } else {
+        showScreen('room');
+      }
+    });
+
+    el.copyCodeBtn.addEventListener('click', () => {
+      if (!currentRoomCode) return;
+      const ta = document.createElement('textarea');
+      ta.value = currentRoomCode;
+      document.body.appendChild(ta);
+      ta.select();
+      try {
+        document.execCommand('copy');
+        showToast(`הקוד ${currentRoomCode} הועתק!`, 'success');
+      } catch (_) {
+        showToast(`קוד החדר: ${currentRoomCode}`, 'info');
+      }
+      document.body.removeChild(ta);
+    });
+
+    el.muteBtn.addEventListener('click', () => {
+      sfx.muted = !sfx.muted;
+      el.muteIcon.textContent = sfx.muted ? '🔇' : '🔊';
+    });
+
+    // Boot
+    window.onload = () => {
+      initFirebase();
+      resizeCanvas();
+      requestAnimationFrame(renderGame);
+    };
+  </script>
 </body>
 </html>
