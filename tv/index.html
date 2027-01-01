@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>SECTOR ZERO — Co-op Extraction Roguelite</title>
+  <title>SECTOR ZERO — Co-op Extraction Roguelite • 2–4 Players</title>
 
   <!-- Firebase v10 Compat SDKs -->
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
@@ -11,27 +11,27 @@
 
   <style>
     /* =========================================================================
-       1. DESIGN TOKENS & BASE RESET
+       1. DESIGN TOKENS & BASE RESET (100% SELF-CONTAINED CSS)
        ========================================================================= */
     :root {
-      --bg-void: #070b11;
-      --bg-panel: #0f1722;
-      --bg-panel-2: #141e2e;
-      --bg-input: #090e17;
-      --border: #1e293b;
-      --border-hi: #334155;
+      --bg-deep: #080d16;
+      --bg-panel: #0f1726;
+      --bg-panel-2: #162033;
+      --bg-input: #0a101d;
+      --border: #1e2d45;
+      --border-hi: #334866;
       --text: #e2e8f0;
       --text-muted: #94a3b8;
       --text-dim: #64748b;
       --cyan: #38bdf8;
+      --amber: #f59e0b;
+      --emerald: #10b981;
+      --rose: #f43f5e;
+      --purple: #a855f7;
       --orange: #fb923c;
-      --amber: #facc15;
-      --emerald: #34d399;
-      --crimson: #f43f5e;
-      --violet: #a78bfa;
       --radius: 12px;
       --radius-sm: 8px;
-      --font-ui: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      --font-sans: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
       --font-mono: ui-monospace, "SFMono-Regular", "JetBrains Mono", Consolas, monospace;
     }
 
@@ -44,56 +44,39 @@
     html, body {
       width: 100%;
       height: 100%;
-      background: var(--bg-void);
+      background: var(--bg-deep);
       color: var(--text);
-      font-family: var(--font-ui);
+      font-family: var(--font-sans);
       overflow: hidden;
       user-select: none;
       -webkit-user-select: none;
       -webkit-tap-highlight-color: transparent;
     }
 
-    /* =========================================================================
-       2. SCREEN LAYOUT & HEADER
-       ========================================================================= */
-    #app {
+    #app-shell {
       width: 100vw;
       height: 100dvh;
       display: flex;
       flex-direction: column;
-      position: relative;
       background:
-        radial-gradient(circle at 20% 15%, rgba(56, 189, 248, 0.08), transparent 45%),
-        radial-gradient(circle at 80% 85%, rgba(244, 63, 94, 0.07), transparent 45%),
-        var(--bg-void);
+        radial-gradient(circle at 18% 12%, rgba(56, 189, 248, 0.08), transparent 42%),
+        radial-gradient(circle at 82% 88%, rgba(244, 63, 94, 0.07), transparent 42%),
+        var(--bg-deep);
     }
 
-    .screen {
-      display: none;
-      width: 100%;
-      flex: 1;
-      min-height: 0;
-      overflow-y: auto;
-    }
-
-    .screen.active {
-      display: flex;
-    }
-
-    .top-bar {
+    /* =========================================================================
+       2. FIXED TOP HEADER (56px)
+       ========================================================================= */
+    #top-header {
       height: 56px;
-      padding: 0 20px;
-      background: rgba(15, 23, 34, 0.92);
+      flex-shrink: 0;
+      padding: 0 18px;
+      background: rgba(15, 23, 38, 0.96);
       border-bottom: 1px solid var(--border);
       display: flex;
       align-items: center;
       justify-content: space-between;
-      flex-shrink: 0;
-      z-index: 10;
-    }
-
-    .top-bar.hidden {
-      display: none;
+      z-index: 30;
     }
 
     .brand {
@@ -102,10 +85,10 @@
       gap: 10px;
     }
 
-    .brand-mark {
+    .brand-icon {
       width: 34px;
       height: 34px;
-      border-radius: 9px;
+      border-radius: 8px;
       background: linear-gradient(135deg, #0284c7, #1e293b);
       border: 1px solid var(--cyan);
       display: flex;
@@ -113,14 +96,14 @@
       justify-content: center;
       font-family: var(--font-mono);
       font-weight: 900;
-      font-size: 15px;
+      font-size: 14px;
       color: var(--cyan);
       box-shadow: 0 0 14px rgba(56, 189, 248, 0.25);
     }
 
-    .brand-title {
+    .brand-name {
       font-family: var(--font-mono);
-      font-size: 16px;
+      font-size: 15px;
       font-weight: 900;
       letter-spacing: 0.12em;
       color: #fff;
@@ -129,16 +112,15 @@
     .brand-sub {
       font-size: 11px;
       color: var(--text-muted);
-      letter-spacing: 0.04em;
     }
 
-    .top-right {
+    .header-right {
       display: flex;
       align-items: center;
       gap: 10px;
     }
 
-    .conn-badge {
+    .conn-pill {
       display: inline-flex;
       align-items: center;
       gap: 7px;
@@ -148,7 +130,7 @@
       border: 1px solid var(--border);
       font-family: var(--font-mono);
       font-size: 11px;
-      font-weight: 700;
+      font-weight: 800;
       color: var(--text-muted);
     }
 
@@ -158,12 +140,32 @@
       border-radius: 50%;
       background: var(--amber);
     }
-
     .conn-dot.online { background: var(--emerald); box-shadow: 0 0 8px var(--emerald); }
-    .conn-dot.offline { background: var(--crimson); box-shadow: 0 0 8px var(--crimson); }
+    .conn-dot.offline { background: var(--rose); box-shadow: 0 0 8px var(--rose); }
 
     /* =========================================================================
-       3. BUTTONS, INPUTS & CARDS
+       3. APP BODY & STRICT VIEW MANAGEMENT
+       ========================================================================= */
+    #app-body {
+      flex: 1;
+      position: relative;
+      overflow: hidden;
+      width: 100%;
+    }
+
+    .view {
+      display: none;
+      width: 100%;
+      height: 100%;
+      overflow-y: auto;
+    }
+
+    .view.active {
+      display: flex;
+    }
+
+    /* =========================================================================
+       4. UI COMPONENTS (BUTTONS, INPUTS, PANELS, BADGES)
        ========================================================================= */
     .btn {
       display: inline-flex;
@@ -175,18 +177,16 @@
       border: 1px solid var(--border-hi);
       background: var(--bg-panel-2);
       color: var(--text);
-      font-family: var(--font-ui);
+      font-family: var(--font-sans);
       font-size: 13px;
       font-weight: 700;
       cursor: pointer;
       transition: transform 0.1s ease, background 0.15s ease, border-color 0.15s ease, box-shadow 0.15s ease;
     }
-
     .btn:hover:not(:disabled) {
       border-color: var(--cyan);
-      background: rgba(56, 189, 248, 0.12);
+      background: rgba(56, 189, 248, 0.14);
     }
-
     .btn:active:not(:disabled) { transform: scale(0.97); }
     .btn:disabled { opacity: 0.45; cursor: not-allowed; }
 
@@ -198,7 +198,6 @@
     }
     .btn-primary:hover:not(:disabled) {
       background: linear-gradient(135deg, #0ea5e9, #0284c7);
-      box-shadow: 0 8px 24px rgba(56, 189, 248, 0.45);
     }
 
     .btn-emerald {
@@ -206,7 +205,9 @@
       border-color: var(--emerald);
       color: #fff;
     }
-    .btn-emerald:hover:not(:disabled) { background: linear-gradient(135deg, #10b981, #059669); }
+    .btn-emerald:hover:not(:disabled) {
+      background: linear-gradient(135deg, #10b981, #059669);
+    }
 
     .btn-danger {
       background: rgba(244, 63, 94, 0.12);
@@ -214,8 +215,8 @@
       color: #fda4af;
     }
     .btn-danger:hover:not(:disabled) {
-      background: rgba(244, 63, 94, 0.24);
-      border-color: var(--crimson);
+      background: rgba(244, 63, 94, 0.25);
+      border-color: var(--rose);
     }
 
     .btn-sm { padding: 6px 11px; font-size: 12px; }
@@ -227,12 +228,11 @@
       background: var(--bg-input);
       border: 1px solid var(--border-hi);
       color: #fff;
-      font-family: var(--font-ui);
+      font-family: var(--font-sans);
       font-size: 14px;
       font-weight: 600;
       outline: none;
     }
-
     .input:focus {
       border-color: var(--cyan);
       box-shadow: 0 0 0 3px rgba(56, 189, 248, 0.15);
@@ -245,7 +245,7 @@
       letter-spacing: 0.22em;
       text-transform: uppercase;
       text-align: center;
-      width: 130px;
+      width: 132px;
       flex-shrink: 0;
     }
 
@@ -253,37 +253,53 @@
       background: var(--bg-panel);
       border: 1px solid var(--border);
       border-radius: var(--radius);
-      padding: 22px;
-      box-shadow: 0 18px 45px rgba(0, 0, 0, 0.55);
+      padding: 20px;
+      box-shadow: 0 16px 40px rgba(0, 0, 0, 0.5);
     }
 
-    .section-label {
+    .label-mono {
+      display: block;
       font-family: var(--font-mono);
       font-size: 11px;
       font-weight: 800;
       text-transform: uppercase;
       letter-spacing: 0.1em;
       color: var(--text-muted);
-      margin-bottom: 10px;
-      display: block;
+      margin-bottom: 8px;
     }
+
+    .scale-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 10px;
+      border-radius: 6px;
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 800;
+      background: rgba(56, 189, 248, 0.14);
+      border: 1px solid rgba(56, 189, 248, 0.4);
+      color: var(--cyan);
+    }
+    .scale-badge.solo { background: rgba(245, 158, 11, 0.15); border-color: var(--amber); color: var(--amber); }
+    .scale-badge.synergy { background: rgba(16, 185, 129, 0.15); border-color: var(--emerald); color: var(--emerald); }
 
     /* =========================================================================
-       4. TITLE SCREEN
+       5. TITLE VIEW
        ========================================================================= */
-    #screen-title {
+    #view-title {
       align-items: center;
       justify-content: center;
-      padding: 24px;
+      padding: 22px;
     }
 
-    .title-grid {
+    .title-container {
       width: 100%;
-      max-width: 960px;
+      max-width: 980px;
       display: grid;
-      grid-template-columns: 1.05fr 0.95fr;
+      grid-template-columns: 1fr 1.1fr;
       gap: 20px;
-      align-items: stretch;
+      margin: auto;
     }
 
     .hero-tag {
@@ -296,34 +312,24 @@
       font-family: var(--font-mono);
       font-size: 11px;
       font-weight: 800;
-      letter-spacing: 0.08em;
       margin-bottom: 10px;
     }
 
-    .hero-h1 {
+    .hero-title {
       font-family: var(--font-mono);
-      font-size: 34px;
+      font-size: 32px;
       font-weight: 900;
       letter-spacing: 0.08em;
       color: #fff;
-      line-height: 1.1;
-      margin-bottom: 6px;
+      margin-bottom: 8px;
     }
 
-    .hero-sub {
+    .hero-desc {
       font-size: 13px;
       color: var(--text-muted);
       line-height: 1.5;
-      margin-bottom: 20px;
+      margin-bottom: 18px;
     }
-
-    .join-row {
-      display: flex;
-      gap: 10px;
-      margin-top: 12px;
-    }
-
-    .join-row .btn { flex: 1; }
 
     .divider {
       display: flex;
@@ -335,7 +341,6 @@
       font-size: 11px;
       font-weight: 700;
     }
-
     .divider::before, .divider::after {
       content: "";
       flex: 1;
@@ -343,57 +348,44 @@
       background: var(--border);
     }
 
-    .intel-list {
-      display: flex;
-      flex-direction: column;
-      gap: 9px;
-    }
-
-    .intel-item {
+    .join-row {
       display: flex;
       gap: 10px;
-      padding: 9px 11px;
-      border-radius: var(--radius-sm);
+    }
+    .join-row .btn { flex: 1; }
+
+    .overview-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+    }
+
+    .overview-card {
       background: var(--bg-input);
       border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 12px;
       font-size: 12px;
-      line-height: 1.4;
-    }
-
-    .intel-item strong { color: #fff; }
-    .intel-item span { color: var(--text-muted); }
-
-    .kbd-row {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 8px;
-      margin-top: 14px;
-    }
-
-    .kbd-chip {
-      padding: 4px 8px;
-      border-radius: 6px;
-      background: var(--bg-input);
-      border: 1px solid var(--border-hi);
-      font-size: 11px;
+      line-height: 1.45;
       color: var(--text-muted);
     }
-
-    .kbd-chip b {
+    .overview-card strong {
+      display: block;
       font-family: var(--font-mono);
-      color: var(--cyan);
-      margin-right: 4px;
+      font-size: 12px;
+      color: #fff;
+      margin-bottom: 4px;
     }
 
     /* =========================================================================
-       5. LOBBY SCREEN
+       6. LOBBY VIEW
        ========================================================================= */
-    #screen-lobby {
+    #view-lobby {
       justify-content: center;
       padding: 20px;
     }
 
-    .lobby-wrap {
+    .lobby-container {
       width: 100%;
       max-width: 1060px;
       display: flex;
@@ -402,7 +394,7 @@
       margin: auto;
     }
 
-    .lobby-top {
+    .lobby-bar {
       display: flex;
       flex-wrap: wrap;
       align-items: center;
@@ -414,24 +406,23 @@
       border-radius: var(--radius);
     }
 
-    .room-code-display {
+    .code-box {
       display: flex;
       align-items: center;
-      gap: 14px;
+      gap: 12px;
     }
 
-    .room-code-big {
+    .code-big {
       font-family: var(--font-mono);
       font-size: 28px;
       font-weight: 900;
       letter-spacing: 0.2em;
       color: var(--cyan);
-      text-shadow: 0 0 14px rgba(56, 189, 248, 0.35);
     }
 
-    .diff-toggle {
+    .diff-group {
       display: flex;
-      gap: 6px;
+      gap: 4px;
       background: var(--bg-input);
       padding: 4px;
       border-radius: 8px;
@@ -449,51 +440,44 @@
       font-weight: 800;
       cursor: pointer;
     }
+    .diff-btn.active[data-diff="STANDARD"] { background: rgba(16, 185, 129, 0.2); color: var(--emerald); }
+    .diff-btn.active[data-diff="HARDCORE"] { background: rgba(244, 63, 94, 0.2); color: var(--rose); }
 
-    .diff-btn.active[data-diff="STANDARD"] { background: rgba(52, 211, 153, 0.2); color: var(--emerald); }
-    .diff-btn.active[data-diff="HARDCORE"] { background: rgba(244, 63, 94, 0.2); color: var(--crimson); }
-
-    .lobby-main {
+    .lobby-grid {
       display: grid;
       grid-template-columns: 1.45fr 0.85fr;
       gap: 16px;
     }
 
-    .role-grid {
+    .roles-grid {
       display: grid;
       grid-template-columns: repeat(2, 1fr);
       gap: 12px;
     }
 
     .role-card {
-      padding: 14px;
-      border-radius: var(--radius-sm);
       background: var(--bg-input);
       border: 2px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 13px;
       cursor: pointer;
-      transition: border-color 0.15s ease, transform 0.12s ease, background 0.15s ease;
+      transition: transform 0.12s ease, border-color 0.15s ease, background 0.15s ease;
     }
-
     .role-card:hover { transform: translateY(-2px); border-color: var(--border-hi); }
     .role-card.selected { background: rgba(56, 189, 248, 0.08); }
 
-    .role-head {
+    .role-top {
       display: flex;
       align-items: center;
       justify-content: space-between;
       margin-bottom: 6px;
     }
-
-    .role-name {
+    .role-title {
       font-family: var(--font-mono);
-      font-size: 14px;
+      font-size: 13.5px;
       font-weight: 900;
-      display: flex;
-      align-items: center;
-      gap: 6px;
     }
-
-    .role-cd {
+    .role-tool {
       font-family: var(--font-mono);
       font-size: 10px;
       padding: 2px 6px;
@@ -501,14 +485,12 @@
       background: rgba(255, 255, 255, 0.06);
       color: var(--text-muted);
     }
-
     .role-desc {
       font-size: 11.5px;
       color: var(--text-muted);
       line-height: 1.42;
     }
-
-    .role-desc b { color: var(--text); }
+    .role-desc b { color: #fff; }
 
     .roster-list {
       display: flex;
@@ -517,7 +499,7 @@
       margin-bottom: 14px;
     }
 
-    .roster-slot {
+    .roster-row {
       display: flex;
       align-items: center;
       justify-content: space-between;
@@ -527,33 +509,18 @@
       border: 1px solid var(--border);
       font-size: 13px;
     }
-
-    .roster-slot.empty {
+    .roster-row.empty {
       border-style: dashed;
       color: var(--text-dim);
       justify-content: center;
       font-size: 12px;
     }
 
-    .tag {
-      font-family: var(--font-mono);
-      font-size: 10px;
-      font-weight: 800;
-      padding: 2px 6px;
-      border-radius: 4px;
-      margin-left: 5px;
-    }
-
-    .tag-host { background: rgba(250, 204, 21, 0.18); color: var(--amber); }
-    .tag-you { background: rgba(56, 189, 248, 0.18); color: var(--cyan); }
-
     /* =========================================================================
-       6. GAMEPLAY SCREEN (FULL VIEWPORT, ZERO SCROLLBARS)
+       7. GAMEPLAY VIEW (FULL CANVAS + HUD OVERLAYS)
        ========================================================================= */
-    #screen-game {
+    #view-game {
       position: relative;
-      width: 100vw;
-      height: 100dvh;
       overflow: hidden;
       padding: 0;
     }
@@ -562,11 +529,10 @@
       width: 100%;
       height: 100%;
       display: block;
-      background: #04070c;
+      background: #04070d;
       cursor: crosshair;
     }
 
-    /* Translucent HUD Overlays */
     .hud-top {
       position: absolute;
       top: 10px;
@@ -577,58 +543,25 @@
       justify-content: space-between;
       gap: 10px;
       pointer-events: none;
-      z-index: 5;
+      z-index: 10;
     }
 
-    .hud-group {
+    .hud-row {
       display: flex;
       align-items: center;
       gap: 8px;
       pointer-events: auto;
     }
 
-    .hud-box {
-      background: rgba(15, 23, 34, 0.84);
-      border: 1px solid rgba(51, 65, 85, 0.85);
+    .hud-card {
+      background: rgba(15, 23, 38, 0.86);
+      border: 1px solid var(--border-hi);
       border-radius: 10px;
       padding: 7px 12px;
       backdrop-filter: blur(6px);
       display: flex;
       align-items: center;
       gap: 10px;
-    }
-
-    .floor-badge {
-      font-family: var(--font-mono);
-      font-size: 13px;
-      font-weight: 900;
-      color: var(--cyan);
-    }
-
-    .mutator-badge {
-      font-family: var(--font-mono);
-      font-size: 10px;
-      font-weight: 800;
-      padding: 3px 7px;
-      border-radius: 5px;
-      background: rgba(167, 139, 250, 0.16);
-      border: 1px solid rgba(167, 139, 250, 0.4);
-      color: var(--violet);
-    }
-
-    .quota-wrap {
-      display: flex;
-      flex-direction: column;
-      gap: 4px;
-      min-width: 150px;
-    }
-
-    .quota-top {
-      display: flex;
-      justify-content: space-between;
-      font-family: var(--font-mono);
-      font-size: 11px;
-      font-weight: 800;
     }
 
     .bar-track {
@@ -638,266 +571,138 @@
       background: rgba(255, 255, 255, 0.1);
       overflow: hidden;
     }
-
     .bar-fill {
       height: 100%;
       border-radius: 999px;
-      transition: width 0.18s linear;
+      transition: width 0.15s linear;
     }
 
-    .timer-display {
+    .timer-text {
       font-family: var(--font-mono);
       font-size: 20px;
       font-weight: 900;
       color: #fff;
       letter-spacing: 0.06em;
     }
-
-    .timer-display.meltdown {
-      color: var(--crimson);
-      animation: pulseText 0.6s infinite alternate;
+    .timer-text.meltdown {
+      color: var(--rose);
+      animation: blink 0.55s infinite alternate;
     }
-
-    @keyframes pulseText {
-      from { opacity: 1; text-shadow: 0 0 10px var(--crimson); }
+    @keyframes blink {
+      from { opacity: 1; text-shadow: 0 0 10px var(--rose); }
       to { opacity: 0.45; text-shadow: none; }
     }
 
-    /* Top-Right Minimap & Threats */
-    .hud-minimap-wrap {
+    .minimap-wrap {
       position: absolute;
-      top: 68px;
+      top: 66px;
       right: 12px;
       display: flex;
       flex-direction: column;
       align-items: flex-end;
       gap: 6px;
       pointer-events: none;
-      z-index: 5;
+      z-index: 10;
     }
 
     #minimapCanvas {
-      width: 176px;
-      height: 136px;
+      width: 172px;
+      height: 128px;
       border-radius: 10px;
-      background: rgba(7, 11, 17, 0.88);
+      background: rgba(8, 13, 22, 0.9);
       border: 1px solid var(--border-hi);
-      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.6);
+      box-shadow: 0 8px 22px rgba(0, 0, 0, 0.6);
     }
 
-    .threat-pills {
-      display: flex;
-      flex-wrap: wrap;
-      justify-content: flex-end;
-      gap: 4px;
-      max-width: 190px;
-    }
-
-    .threat-pill {
-      font-family: var(--font-mono);
-      font-size: 9.5px;
-      font-weight: 800;
-      padding: 2px 6px;
-      border-radius: 4px;
-      background: rgba(15, 23, 34, 0.86);
-      border: 1px solid var(--border-hi);
-    }
-
-    /* Bottom-Left Squad Status */
     .hud-squad {
       position: absolute;
-      bottom: 12px;
+      bottom: 44px;
       left: 12px;
       display: flex;
       flex-direction: column;
       gap: 6px;
       pointer-events: none;
-      z-index: 5;
-      min-width: 190px;
+      z-index: 10;
+      min-width: 192px;
     }
 
-    .squad-card {
-      background: rgba(15, 23, 34, 0.84);
+    .squad-item {
+      background: rgba(15, 23, 38, 0.86);
       border: 1px solid var(--border);
       border-left: 3px solid var(--cyan);
       border-radius: 8px;
       padding: 6px 10px;
-      backdrop-filter: blur(5px);
     }
-
-    .squad-card.downed {
-      border-color: var(--crimson);
+    .squad-item.downed {
+      border-color: var(--rose);
       background: rgba(127, 29, 29, 0.45);
     }
 
-    .squad-row {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      font-size: 11.5px;
-      font-weight: 700;
-      margin-bottom: 4px;
-    }
-
-    /* Bottom-Center Action Bar */
-    .hud-bottom {
+    .hud-bottom-center {
       position: absolute;
-      bottom: 12px;
+      bottom: 44px;
       left: 50%;
       transform: translateX(-50%);
       display: flex;
       align-items: center;
       gap: 10px;
       pointer-events: auto;
-      z-index: 5;
+      z-index: 10;
     }
 
-    .ability-slot {
+    .tool-slot {
       display: flex;
       align-items: center;
       gap: 10px;
-      background: rgba(15, 23, 34, 0.9);
+      background: rgba(15, 23, 38, 0.92);
       border: 1px solid var(--border-hi);
       border-radius: 10px;
       padding: 8px 14px;
       cursor: pointer;
     }
+    .tool-slot.ready { border-color: var(--cyan); box-shadow: 0 0 12px rgba(56, 189, 248, 0.22); }
 
-    .ability-slot.ready { border-color: var(--cyan); box-shadow: 0 0 14px rgba(56, 189, 248, 0.2); }
-
-    .stamina-box {
-      width: 110px;
-      display: flex;
-      flex-direction: column;
-      gap: 4px;
-    }
-
-    .carry-box {
-      background: rgba(15, 23, 34, 0.9);
-      border: 1px solid var(--border-hi);
-      border-radius: 10px;
-      padding: 8px 12px;
-      min-width: 145px;
-      font-size: 12px;
-    }
-
-    .hud-hints {
+    .controls-strip {
       position: absolute;
-      bottom: 12px;
-      right: 12px;
-      background: rgba(15, 23, 34, 0.78);
-      border: 1px solid var(--border);
-      border-radius: 8px;
-      padding: 6px 10px;
-      font-family: var(--font-mono);
-      font-size: 10.5px;
-      color: var(--text-muted);
-      pointer-events: none;
-      z-index: 5;
-    }
-
-    .hud-hints b { color: var(--cyan); }
-
-    /* Touch Controls ONLY on Coarse Pointer */
-    .touch-layer {
-      display: none;
-      position: absolute;
-      inset: 0;
-      pointer-events: none;
-      z-index: 15;
-    }
-
-    @media (pointer: coarse) {
-      .touch-layer { display: block; }
-      .hud-hints { display: none; }
-    }
-
-    .touch-dpad {
-      position: absolute;
-      bottom: 84px;
-      left: 16px;
-      width: 132px;
-      height: 132px;
-      pointer-events: auto;
-    }
-
-    .t-btn {
-      position: absolute;
-      width: 42px;
-      height: 42px;
-      border-radius: 10px;
-      background: rgba(15, 23, 34, 0.78);
-      border: 1px solid var(--cyan);
-      color: #fff;
-      font-weight: 800;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      height: 32px;
+      background: rgba(8, 13, 22, 0.9);
+      border-top: 1px solid var(--border);
       display: flex;
       align-items: center;
       justify-content: center;
-      touch-action: none;
-    }
-
-    .t-up { top: 0; left: 45px; }
-    .t-down { bottom: 0; left: 45px; }
-    .t-left { top: 45px; left: 0; }
-    .t-right { top: 45px; right: 0; }
-
-    .touch-acts {
-      position: absolute;
-      bottom: 84px;
-      right: 16px;
-      display: grid;
-      grid-template-columns: repeat(2, 56px);
-      gap: 8px;
-      pointer-events: auto;
-    }
-
-    .t-act {
-      height: 52px;
-      border-radius: 12px;
-      background: rgba(15, 23, 34, 0.85);
-      border: 1px solid var(--cyan);
-      color: #fff;
+      gap: 14px;
       font-family: var(--font-mono);
       font-size: 11px;
-      font-weight: 800;
-      touch-action: none;
+      color: var(--text-muted);
+      z-index: 10;
+      pointer-events: none;
     }
+    .controls-strip b { color: var(--cyan); }
 
     /* =========================================================================
-       7. UPGRADE BAY (SHOP) & GAME OVER SCREENS
+       8. UPGRADE BAY (SHOP) & SUMMARY VIEWS
        ========================================================================= */
-    #screen-shop, #screen-gameover {
+    #view-shop, #view-summary {
       align-items: center;
       justify-content: center;
       padding: 20px;
     }
 
-    .shop-wrap {
+    .shop-box {
       width: 100%;
       max-width: 920px;
       display: flex;
       flex-direction: column;
       gap: 16px;
+      margin: auto;
     }
 
-    .shop-header {
-      display: flex;
-      flex-wrap: wrap;
-      justify-content: space-between;
-      align-items: center;
-      gap: 12px;
-    }
-
-    .credits-big {
-      font-family: var(--font-mono);
-      font-size: 26px;
-      font-weight: 900;
-      color: var(--emerald);
-    }
-
-    .upgrade-grid {
+    .shop-cards {
       display: grid;
-      grid-template-columns: repeat(2, 1fr);
+      grid-template-columns: repeat(3, 1fr);
       gap: 12px;
     }
 
@@ -909,34 +714,15 @@
       display: flex;
       flex-direction: column;
       justify-content: space-between;
-      gap: 10px;
+      gap: 12px;
     }
+    .upgrade-card.bought { opacity: 0.55; border-color: var(--emerald); }
 
-    .upgrade-card.bought {
-      opacity: 0.55;
-      border-color: var(--emerald);
-    }
-
-    .owned-strip {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 6px;
-    }
-
-    .owned-chip {
-      font-family: var(--font-mono);
-      font-size: 11px;
-      padding: 4px 8px;
-      border-radius: 6px;
-      background: rgba(52, 211, 153, 0.14);
-      border: 1px solid rgba(52, 211, 153, 0.35);
-      color: var(--emerald);
-    }
-
-    .gameover-card {
+    .summary-box {
       width: 100%;
       max-width: 520px;
       text-align: center;
+      margin: auto;
     }
 
     .stats-grid {
@@ -946,30 +732,17 @@
       margin: 18px 0;
     }
 
-    .stat-box {
+    .stat-tile {
       background: var(--bg-input);
       border: 1px solid var(--border);
       border-radius: var(--radius-sm);
       padding: 12px;
     }
-
-    .stat-box .lbl {
-      font-family: var(--font-mono);
-      font-size: 10px;
-      color: var(--text-muted);
-      text-transform: uppercase;
-    }
-
-    .stat-box .val {
-      font-family: var(--font-mono);
-      font-size: 22px;
-      font-weight: 900;
-      color: #fff;
-      margin-top: 4px;
-    }
+    .stat-tile .lbl { font-family: var(--font-mono); font-size: 10px; color: var(--text-muted); text-transform: uppercase; }
+    .stat-tile .val { font-family: var(--font-mono); font-size: 22px; font-weight: 900; color: #fff; margin-top: 4px; }
 
     /* Toast Notifications */
-    #toastWrap {
+    #toast-wrap {
       position: fixed;
       top: 66px;
       left: 50%;
@@ -980,326 +753,287 @@
       gap: 6px;
       pointer-events: none;
     }
-
     .toast {
       padding: 9px 16px;
       border-radius: 8px;
-      background: rgba(15, 23, 34, 0.96);
+      background: rgba(15, 23, 38, 0.96);
       border: 1px solid var(--cyan);
       color: #fff;
       font-size: 12.5px;
       font-weight: 700;
-      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.55);
+      box-shadow: 0 10px 26px rgba(0, 0, 0, 0.55);
     }
-    .toast.err { border-color: var(--crimson); color: #fda4af; }
-    .toast.ok { border-color: var(--emerald); color: #a7f3d0; }
+    .toast.error { border-color: var(--rose); color: #fda4af; }
+    .toast.success { border-color: var(--emerald); color: #a7f3d0; }
 
-    @media (max-width: 820px) {
-      .title-grid, .lobby-main, .role-grid, .upgrade-grid { grid-template-columns: 1fr; }
-      #minimapCanvas { width: 130px; height: 100px; }
+    @media (max-width: 840px) {
+      .title-container, .lobby-grid, .roles-grid, .shop-cards, .overview-grid { grid-template-columns: 1fr; }
+      .controls-strip { display: none; }
     }
   </style>
 </head>
 <body>
-  <div id="toastWrap"></div>
+  <div id="toast-wrap"></div>
 
-  <div id="app">
-    <!-- ==================== PERSISTENT HEADER ==================== -->
-    <header id="topBar" class="top-bar">
+  <div id="app-shell">
+    <!-- ==================== FIXED TOP HEADER ==================== -->
+    <header id="top-header">
       <div class="brand">
-        <div class="brand-mark">S0</div>
+        <div class="brand-icon">S0</div>
         <div>
-          <div class="brand-title">SECTOR ZERO</div>
-          <div class="brand-sub">Co-op Extraction Roguelite • 1–4 Players</div>
+          <div class="brand-name">SECTOR ZERO</div>
+          <div class="brand-sub">Co-op Extraction Roguelite • 2–4 Players</div>
         </div>
       </div>
-      <div class="top-right">
-        <div class="conn-badge">
-          <span id="connDot" class="conn-dot"></span>
-          <span id="connLabel">CONNECTING</span>
+      <div class="header-right">
+        <div class="conn-pill">
+          <span id="conn-dot" class="conn-dot"></span>
+          <span id="conn-text">CONNECTING</span>
         </div>
-        <button id="btnMuteTop" class="btn btn-sm" type="button">🔊 SFX: ON</button>
+        <button id="btn-sfx" class="btn btn-sm" type="button">🔊 SFX: ON</button>
       </div>
     </header>
 
-    <!-- ==================== SCREEN 1: TITLE ==================== -->
-    <main id="screen-title" class="screen active">
-      <div class="title-grid">
-        <div class="panel">
-          <span class="hero-tag">CLASSIFIED FACILITY BREACH</span>
-          <h1 class="hero-h1">SECTOR ZERO</h1>
-          <p class="hero-sub">
-            Descend into a dark, procedurally generated research bunker with 1–4 friends.
-            Meet the extraction quota, survive asymmetric monsters, and buy team upgrades between floors.
-          </p>
-
-          <label class="section-label" for="inputName">Operative Callsign</label>
-          <input id="inputName" class="input" type="text" maxlength="14" placeholder="e.g. Vance" autocomplete="off" />
-
-          <div style="margin-top: 16px;">
-            <button id="btnCreateRoom" class="btn btn-primary" style="width:100%; padding:13px;" type="button" disabled>
-              ⚡ CREATE EXTRACTION ROOM
-            </button>
-          </div>
-
-          <div class="divider">OR JOIN SQUAD BY CODE</div>
-
-          <div class="join-row">
-            <input id="inputCode" class="input input-code" type="text" maxlength="4" placeholder="K7M2" autocomplete="off" />
-            <button id="btnJoinRoom" class="btn btn-emerald" type="button" disabled>JOIN ROOM</button>
-          </div>
-
-          <div class="kbd-row">
-            <span class="kbd-chip"><b>WASD</b>Move</span>
-            <span class="kbd-chip"><b>SHIFT</b>Sprint (Loud)</span>
-            <span class="kbd-chip"><b>E</b>Loot / Door / Revive</span>
-            <span class="kbd-chip"><b>Q</b>Throw Loot</span>
-            <span class="kbd-chip"><b>SPACE</b>Role Ability</span>
-            <span class="kbd-chip"><b>L-CLICK</b>Tactical Ping</span>
-          </div>
-        </div>
-
-        <div class="panel">
-          <span class="section-label">Facility Threat Briefing</span>
-          <div class="intel-list">
-            <div class="intel-item">
-              <div style="font-size:18px;">👁️</div>
-              <div>
-                <strong style="color:var(--violet);">WEEPER (Light-Locked)</strong><br />
-                <span>Freezes completely in any flashlight cone or Chemical Flare. Glides lethally fast in darkness—watch each other's backs!</span>
-              </div>
-            </div>
-            <div class="intel-item">
-              <div style="font-size:18px;">🩸</div>
-              <div>
-                <strong style="color:var(--crimson);">HOUND (Blind Acoustic)</strong><br />
-                <span>Hunts sound ripples (sprinting, throwing loot, breaching, slamming doors). Walk silently or throw loot to bait it away!</span>
-              </div>
-            </div>
-            <div class="intel-item">
-              <div style="font-size:18px;">🧪</div>
-              <div>
-                <strong style="color:var(--emerald);">LURKER (Isolation Hunter)</strong><br />
-                <span>Hesitates when 2+ operatives stick together, but relentlessly accelerates toward anyone who strays alone.</span>
-              </div>
-            </div>
-            <div class="intel-item">
-              <div style="font-size:18px;">📡</div>
-              <div>
-                <strong style="color:var(--amber);">SENTINEL (Patrol Drone)</strong><br />
-                <span>Sweeps corridors with a red scanner cone. Triggers loud alarms and slowing taser beams unless dodged or EMP'd.</span>
-              </div>
-            </div>
-          </div>
-        </div>
-      </div>
-    </main>
-
-    <!-- ==================== SCREEN 2: LOBBY ==================== -->
-    <section id="screen-lobby" class="screen">
-      <div class="lobby-wrap">
-        <div class="lobby-top">
-          <div class="room-code-display">
-            <div>
-              <span class="section-label" style="margin-bottom:2px;">Room Code</span>
-              <div id="lobbyCode" class="room-code-big">----</div>
-            </div>
-            <button id="btnCopyCode" class="btn btn-sm" type="button">📋 Copy Code</button>
-            <button id="btnCopyLink" class="btn btn-sm" type="button">🔗 Copy Invite Link</button>
-          </div>
-
-          <div style="display:flex; align-items:center; gap:10px;">
-            <div class="diff-toggle" id="diffToggle">
-              <button class="diff-btn active" data-diff="STANDARD" type="button">STANDARD</button>
-              <button class="diff-btn" data-diff="HARDCORE" type="button">HARDCORE</button>
-            </div>
-            <button id="btnLeaveLobby" class="btn btn-danger btn-sm" type="button">Leave</button>
-          </div>
-        </div>
-
-        <div class="lobby-main">
+    <!-- ==================== APP BODY (DIRECT VIEW CHILDREN) ==================== -->
+    <div id="app-body">
+      <!-- VIEW 1: TITLE -->
+      <section id="view-title" class="view active">
+        <div class="title-container">
           <div class="panel">
-            <span class="section-label">Select Your Operative Role</span>
-            <div id="roleGrid" class="role-grid"></div>
-          </div>
+            <span class="hero-tag">ADAPTIVE 2–4P CO-OP • +1P SOLO TEST</span>
+            <h1 class="hero-title">SECTOR ZERO</h1>
+            <p class="hero-desc">
+              Infiltrate a dark, procedurally generated research bunker. Meet the extraction quota,
+              survive asymmetric monsters, unlock 2-pad Sync Vaults, and buy team upgrades between floors.
+            </p>
 
-          <div class="panel" style="display:flex; flex-direction:column; justify-content:space-between;">
-            <div>
-              <span class="section-label">Squad Roster (1–4 Players)</span>
-              <div id="rosterList" class="roster-list"></div>
-            </div>
-            <div>
-              <button id="btnLaunch" class="btn btn-primary" style="width:100%; padding:13px;" type="button">
-                🚀 LAUNCH EXPEDITION
+            <label class="label-mono" for="input-callsign">Operative Callsign (Optional)</label>
+            <input id="input-callsign" class="input" type="text" maxlength="14" placeholder="e.g. Vance" autocomplete="off" />
+
+            <div style="margin-top: 14px;">
+              <button id="btn-create-room" class="btn btn-primary" style="width:100%; padding:13px;" type="button" disabled>
+                ⚡ CREATE ROOM
               </button>
-              <div id="waitHostBanner" style="display:none; text-align:center; padding:11px; border-radius:8px; background:rgba(250,204,21,0.1); border:1px solid rgba(250,204,21,0.3); color:var(--amber); font-size:12.5px; font-weight:700;">
-                Waiting for Host to launch expedition...
+            </div>
+
+            <div class="divider">OR JOIN BY 4-CHAR CODE</div>
+
+            <div class="join-row">
+              <input id="input-room-code" class="input input-code" type="text" maxlength="4" placeholder="K7M2" autocomplete="off" />
+              <button id="btn-join-room" class="btn btn-emerald" type="button" disabled>JOIN ROOM</button>
+            </div>
+          </div>
+
+          <div class="panel" style="display:flex; flex-direction:column; justify-content:space-between; gap:14px;">
+            <div>
+              <span class="label-mono">Tactical Co-op Briefing</span>
+              <div class="overview-grid">
+                <div class="overview-card">
+                  <strong style="color:var(--cyan);">📡 4 Roles, Zero Soft-Locks</strong>
+                  Every player can revive, hack vaults, toggle doors, and throw loot. Roles add powerful active tools & passives.
+                </div>
+                <div class="overview-card">
+                  <strong style="color:var(--emerald);">🤝 Co-op Assist & Sync Vaults</strong>
+                  Walk near a heavy-relic carrier for a 100% speed tether. Stand on 2 Sync Pads together for a Relic Jackpot!
+                </div>
+                <div class="overview-card">
+                  <strong style="color:var(--amber);">👁️ 4 Asymmetric Monsters</strong>
+                  Weepers freeze in light. Blind Hounds hunt noise. Lurkers hunt loners. Sentinels sweep with alarm cones.
+                </div>
+                <div class="overview-card">
+                  <strong style="color:var(--rose);">🚀 Risk / Reward Extraction</strong>
+                  Bank loot in the Pod to hit Quota, then extract—or stay for bonus Credits before the 30s Meltdown!
+                </div>
+              </div>
+            </div>
+            <div style="font-family:var(--font-mono); font-size:11px; color:var(--text-muted); background:var(--bg-input); border:1px solid var(--border); padding:10px 12px; border-radius:8px;">
+              <b style="color:var(--cyan);">WASD</b> Move • <b style="color:var(--cyan);">Shift</b> Sprint • <b style="color:var(--cyan);">Mouse</b> Aim Light • <b style="color:var(--cyan);">E</b> Interact/Revive • <b style="color:var(--cyan);">Q</b> Throw Loot • <b style="color:var(--cyan);">Space</b> Role Tool • <b style="color:var(--cyan);">F / R-Click</b> Ping
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- VIEW 2: LOBBY -->
+      <section id="view-lobby" class="view">
+        <div class="lobby-container">
+          <div class="lobby-bar">
+            <div class="code-box">
+              <div>
+                <span class="label-mono" style="margin-bottom:2px;">Room Code</span>
+                <div id="lobby-code" class="code-big">----</div>
+              </div>
+              <button id="btn-copy-code" class="btn btn-sm" type="button">📋 COPY CODE</button>
+              <button id="btn-copy-link" class="btn btn-sm" type="button">🔗 COPY INVITE LINK</button>
+            </div>
+
+            <div style="display:flex; flex-wrap:wrap; align-items:center; gap:10px;">
+              <span id="lobby-scale-badge" class="scale-badge solo">1P SOLO TEST</span>
+              <span id="lobby-synergy-badge" class="scale-badge synergy" style="display:none;">✨ SYNERGY +10% SPD</span>
+              <div class="diff-group">
+                <button class="diff-btn active" data-diff="STANDARD" type="button">STANDARD</button>
+                <button class="diff-btn" data-diff="HARDCORE" type="button">HARDCORE</button>
+              </div>
+              <button id="btn-leave-lobby" class="btn btn-danger btn-sm" type="button">LEAVE ROOM</button>
+            </div>
+          </div>
+
+          <div class="lobby-grid">
+            <div class="panel">
+              <span class="label-mono">Select Your Role (Duplicates Allowed • Distinct Roles = +10% Speed)</span>
+              <div id="roles-grid" class="roles-grid"></div>
+            </div>
+
+            <div class="panel" style="display:flex; flex-direction:column; justify-content:space-between;">
+              <div>
+                <span class="label-mono">Squad Roster (1–4 Slots)</span>
+                <div id="roster-list" class="roster-list"></div>
+              </div>
+              <div>
+                <button id="btn-deploy" class="btn btn-primary" style="width:100%; padding:13px;" type="button">
+                  🚀 DEPLOY SQUAD
+                </button>
+                <div id="guest-wait" style="display:none; text-align:center; padding:12px; border-radius:8px; background:rgba(245,158,11,0.12); border:1px solid rgba(245,158,11,0.35); color:var(--amber); font-size:13px; font-weight:700;">
+                  Waiting for host to deploy...
+                </div>
               </div>
             </div>
           </div>
         </div>
-      </div>
-    </section>
+      </section>
 
-    <!-- ==================== SCREEN 3: GAMEPLAY ==================== -->
-    <section id="screen-game" class="screen">
-      <canvas id="gameCanvas"></canvas>
+      <!-- VIEW 3: GAMEPLAY -->
+      <section id="view-game" class="view">
+        <canvas id="gameCanvas"></canvas>
 
-      <!-- Top HUD -->
-      <div class="hud-top">
-        <div class="hud-group">
-          <div class="hud-box">
-            <span id="hudFloor" class="floor-badge">FLOOR 1</span>
-            <span id="hudMutator" class="mutator-badge">STANDARD OPS</span>
-          </div>
-          <div class="hud-box">
-            <div class="quota-wrap">
-              <div class="quota-top">
-                <span style="color:var(--emerald);">QUOTA</span>
-                <span id="hudQuotaText">$0 / $300</span>
+        <div class="hud-top">
+          <div class="hud-row">
+            <div class="hud-card">
+              <span id="hud-floor" style="font-family:var(--font-mono); font-size:13px; font-weight:900; color:var(--cyan);">FLOOR 1</span>
+              <span id="hud-mod" class="scale-badge" style="font-size:10px;">STANDARD OPS</span>
+              <span id="hud-scale" class="scale-badge solo" style="font-size:10px;">1P SOLO</span>
+            </div>
+            <div class="hud-card">
+              <div style="min-width:140px;">
+                <div style="display:flex; justify-content:space-between; font-family:var(--font-mono); font-size:11px; font-weight:800; margin-bottom:4px;">
+                  <span style="color:var(--emerald);">QUOTA</span>
+                  <span id="hud-quota">$0 / $300</span>
+                </div>
+                <div class="bar-track"><div id="hud-quota-bar" class="bar-fill" style="width:0%; background:var(--emerald);"></div></div>
               </div>
-              <div class="bar-track">
-                <div id="hudQuotaBar" class="bar-fill" style="width:0%; background:var(--emerald);"></div>
+              <div style="border-left:1px solid var(--border); padding-left:10px; font-family:var(--font-mono);">
+                <div style="font-size:9.5px; color:var(--text-muted);">CREDITS</div>
+                <div id="hud-credits" style="font-size:14px; font-weight:900; color:var(--amber);">$0</div>
               </div>
             </div>
-            <div style="border-left:1px solid var(--border); padding-left:10px; font-family:var(--font-mono); font-size:11px;">
-              <div style="color:var(--text-muted);">CREDITS</div>
-              <div id="hudCredits" style="color:var(--amber); font-weight:900; font-size:14px;">$0</div>
+          </div>
+
+          <div class="hud-row">
+            <div class="hud-card">
+              <span id="hud-timer" class="timer-text">02:45</span>
             </div>
           </div>
-        </div>
 
-        <div class="hud-group">
-          <div class="hud-box">
-            <span id="hudTimer" class="timer-display">03:00</span>
+          <div class="hud-row">
+            <button id="btn-leave-game" class="btn btn-danger btn-sm" type="button">LEAVE</button>
           </div>
         </div>
 
-        <div class="hud-group">
-          <div class="hud-box" style="padding:5px 9px;">
-            <span id="connDotGame" class="conn-dot online"></span>
-            <button id="btnMuteGame" class="btn btn-sm" style="padding:4px 8px;" type="button">🔊</button>
-            <button id="btnLeaveGame" class="btn btn-danger btn-sm" style="padding:4px 9px;" type="button">Leave</button>
-          </div>
-        </div>
-      </div>
-
-      <!-- Top-Right Tactical Minimap -->
-      <div class="hud-minimap-wrap">
-        <canvas id="minimapCanvas" width="176" height="136"></canvas>
-        <div id="threatPills" class="threat-pills"></div>
-      </div>
-
-      <!-- Bottom-Left Squad Roster -->
-      <div id="hudSquad" class="hud-squad"></div>
-
-      <!-- Bottom-Center Controls -->
-      <div class="hud-bottom">
-        <div id="abilitySlot" class="ability-slot ready">
-          <span id="abilityIcon" style="font-size:20px;">📡</span>
-          <div>
-            <div id="abilityName" style="font-family:var(--font-mono); font-size:11px; font-weight:900; color:#fff;">SONAR PULSE</div>
-            <div id="abilityCdText" style="font-family:var(--font-mono); font-size:10px; color:var(--cyan);">SPACE • READY</div>
-          </div>
+        <div class="minimap-wrap">
+          <canvas id="minimapCanvas" width="172" height="128"></canvas>
         </div>
 
-        <div class="hud-box">
-          <div class="stamina-box">
+        <div id="hud-squad" class="hud-squad"></div>
+
+        <div class="hud-bottom-center">
+          <div id="tool-slot" class="tool-slot ready">
+            <span id="tool-icon" style="font-size:20px;">📡</span>
+            <div>
+              <div id="tool-name" style="font-family:var(--font-mono); font-size:11px; font-weight:900; color:#fff;">SONAR PULSE</div>
+              <div id="tool-cd" style="font-family:var(--font-mono); font-size:10px; color:var(--cyan);">SPACE • READY</div>
+            </div>
+          </div>
+          <div class="hud-card" style="min-width:120px; flex-direction:column; align-items:stretch; gap:4px;">
             <div style="display:flex; justify-content:space-between; font-family:var(--font-mono); font-size:10px; color:var(--text-muted);">
-              <span>STAMINA</span>
-              <span id="hudStaminaVal">100%</span>
+              <span>STAMINA</span><span id="hud-stam-val">100%</span>
             </div>
-            <div class="bar-track">
-              <div id="hudStaminaBar" class="bar-fill" style="width:100%; background:var(--cyan);"></div>
-            </div>
+            <div class="bar-track"><div id="hud-stam-bar" class="bar-fill" style="width:100%; background:var(--cyan);"></div></div>
+          </div>
+          <div class="hud-card" style="min-width:145px; flex-direction:column; align-items:flex-start; gap:2px;">
+            <span style="font-family:var(--font-mono); font-size:9.5px; color:var(--text-muted);">CARRYING (Q THROW)</span>
+            <span id="hud-carry" style="font-size:12px; font-weight:800; color:#fff;">Empty Hands</span>
           </div>
         </div>
 
-        <div class="carry-box">
-          <div style="font-family:var(--font-mono); font-size:10px; color:var(--text-muted);">CARRYING (Q THROW)</div>
-          <div id="hudCarryText" style="font-weight:800; color:#fff; margin-top:2px;">Empty Hands</div>
+        <div class="controls-strip">
+          <span><b>WASD</b> Move</span>
+          <span><b>Shift</b> Sprint (Loud)</span>
+          <span><b>Mouse</b> Aim Light</span>
+          <span><b>E</b> Interact / Pickup / Revive</span>
+          <span><b>Q</b> Throw Loot</span>
+          <span><b>Space</b> Role Tool</span>
+          <span><b>R</b> Remote Door (Eng)</span>
+          <span><b>F / R-Click</b> Ping</span>
         </div>
-      </div>
+      </section>
 
-      <div class="hud-hints">
-        <b>E</b> Loot/Door/Revive • <b>R</b> Seal Door • <b>Q</b> Throw • <b>F</b> Light • <b>L-CLICK</b> Ping
-      </div>
+      <!-- VIEW 4: UPGRADE BAY (SHOP) -->
+      <section id="view-shop" class="view">
+        <div class="panel shop-box">
+          <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:12px;">
+            <div>
+              <span class="hero-tag" style="margin-bottom:4px;">EXTRACTION COMPLETE</span>
+              <h2 id="shop-title" style="font-family:var(--font-mono); font-size:22px; color:#fff;">FLOOR 1 CLEARED — UPGRADE BAY</h2>
+              <p id="shop-sub" style="font-size:12.5px; color:var(--text-muted); margin-top:3px;"></p>
+            </div>
+            <div style="text-align:right;">
+              <span class="label-mono" style="margin-bottom:2px;">Shared Squad Credits</span>
+              <div id="shop-credits" style="font-family:var(--font-mono); font-size:26px; font-weight:900; color:var(--emerald);">$0</div>
+            </div>
+          </div>
 
-      <!-- Touch Controls (coarse pointer only) -->
-      <div class="touch-layer">
-        <div class="touch-dpad">
-          <button class="t-btn t-up" id="tUp" type="button">▲</button>
-          <button class="t-btn t-down" id="tDown" type="button">▼</button>
-          <button class="t-btn t-left" id="tLeft" type="button">◀</button>
-          <button class="t-btn t-right" id="tRight" type="button">▶</button>
-        </div>
-        <div class="touch-acts">
-          <button class="t-act" id="tInteract" type="button">ACT (E)</button>
-          <button class="t-act" id="tAbility" type="button">SKILL</button>
-          <button class="t-act" id="tThrow" type="button">THROW</button>
-          <button class="t-act" id="tSeal" type="button">SEAL</button>
-        </div>
-      </div>
-    </section>
+          <div id="shop-cards" class="shop-cards"></div>
 
-    <!-- ==================== SCREEN 4: UPGRADE BAY (SHOP) ==================== -->
-    <section id="screen-shop" class="screen">
-      <div class="panel shop-wrap">
-        <div class="shop-header">
           <div>
-            <span class="hero-tag" style="margin-bottom:4px;">EXTRACTION SUCCESSFUL</span>
-            <h2 id="shopTitle" style="font-family:var(--font-mono); font-size:22px; color:#fff;">FLOOR 1 CLEARED — UPGRADE BAY</h2>
-            <p id="shopSummary" style="font-size:12.5px; color:var(--text-muted); margin-top:3px;"></p>
+            <span class="label-mono">Active Squad Upgrades</span>
+            <div id="shop-owned" style="display:flex; flex-wrap:wrap; gap:6px;"></div>
           </div>
-          <div style="text-align:right;">
-            <span class="section-label" style="margin-bottom:2px;">Shared Team Credits</span>
-            <div id="shopCredits" class="credits-big">$0</div>
-          </div>
-        </div>
 
-        <div id="upgradeGrid" class="upgrade-grid"></div>
-
-        <div>
-          <span class="section-label">Active Squad Upgrades</span>
-          <div id="ownedStrip" class="owned-strip"></div>
-        </div>
-
-        <div style="display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:10px; padding-top:10px; border-top:1px solid var(--border);">
-          <button id="btnReroll" class="btn btn-sm" type="button">🎲 Reroll Shop ($75)</button>
-          <div style="display:flex; align-items:center; gap:10px;">
-            <span id="shopReadyCount" style="font-family:var(--font-mono); font-size:12px; color:var(--text-muted);">0/1 Ready</span>
-            <button id="btnShopReady" class="btn btn-emerald" type="button">✅ READY FOR NEXT FLOOR</button>
-            <button id="btnDeployNext" class="btn btn-primary" style="display:none;" type="button">🚀 DEPLOY FLOOR 2</button>
+          <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:10px; padding-top:12px; border-top:1px solid var(--border);">
+            <button id="btn-reroll" class="btn btn-sm" type="button">🎲 REROLL ($60)</button>
+            <div style="display:flex; align-items:center; gap:10px;">
+              <button id="btn-descend" class="btn btn-primary" type="button">🚀 DESCEND TO FLOOR 2</button>
+              <span id="shop-wait-host" style="display:none; font-family:var(--font-mono); font-size:12px; color:var(--amber);">Waiting for Host to descend...</span>
+            </div>
           </div>
         </div>
-      </div>
-    </section>
+      </section>
 
-    <!-- ==================== SCREEN 5: GAME OVER ==================== -->
-    <section id="screen-gameover" class="screen">
-      <div class="panel gameover-card">
-        <div id="goIcon" style="font-size:48px; margin-bottom:6px;">💀</div>
-        <h2 id="goTitle" style="font-family:var(--font-mono); font-size:24px; color:var(--crimson);">EXPEDITION TERMINATED</h2>
-        <p id="goReason" style="font-size:13px; color:var(--text-muted); margin-top:6px;"></p>
+      <!-- VIEW 5: MISSION SUMMARY -->
+      <section id="view-summary" class="view">
+        <div class="panel summary-box">
+          <div id="sum-icon" style="font-size:48px; margin-bottom:6px;">💀</div>
+          <h2 id="sum-title" style="font-family:var(--font-mono); font-size:24px; color:var(--rose);">SQUAD MIA</h2>
+          <p id="sum-reason" style="font-size:13px; color:var(--text-muted); margin-top:6px;"></p>
 
-        <div class="stats-grid">
-          <div class="stat-box"><div class="lbl">Floor Reached</div><div id="goFloor" class="val">1</div></div>
-          <div class="stat-box"><div class="lbl">Total Haul</div><div id="goHaul" class="val" style="color:var(--emerald);">$0</div></div>
-          <div class="stat-box"><div class="lbl">Relics Banked</div><div id="goItems" class="val" style="color:var(--cyan);">0</div></div>
-          <div class="stat-box"><div class="lbl">Upgrades Bought</div><div id="goUpgrades" class="val" style="color:var(--amber);">0</div></div>
+          <div class="stats-grid">
+            <div class="stat-tile"><div class="lbl">Floors Cleared</div><div id="sum-floors" class="val">0</div></div>
+            <div class="stat-tile"><div class="lbl">Credits Extracted</div><div id="sum-credits" class="val" style="color:var(--emerald);">$0</div></div>
+            <div class="stat-tile"><div class="lbl">Relics Secured</div><div id="sum-relics" class="val" style="color:var(--cyan);">0</div></div>
+            <div class="stat-tile"><div class="lbl">Squad Revives</div><div id="sum-revives" class="val" style="color:var(--amber);">0</div></div>
+          </div>
+
+          <div style="display:flex; gap:10px;">
+            <button id="btn-play-again" class="btn btn-primary" style="flex:1;" type="button">🔄 PLAY AGAIN (RETURN TO LOBBY)</button>
+            <button id="btn-sum-leave" class="btn btn-danger" type="button">LEAVE</button>
+          </div>
         </div>
-
-        <div style="display:flex; gap:10px;">
-          <button id="btnReturnLobby" class="btn btn-primary" style="flex:1;" type="button">🔄 RETURN TO LOBBY</button>
-          <button id="btnGoLeave" class="btn btn-danger" type="button">Leave</button>
-        </div>
-      </div>
-    </section>
+      </section>
+    </div>
   </div>
 
   <script>
     // =========================================================================
-    // 1. FIREBASE CONFIG & GAME CONSTANTS
+    // 1. FIREBASE CONFIG & CONSTANTS
     // =========================================================================
     const firebaseConfig = {
       apiKey: "AIzaSyAY1WXx4PtYP92k731F3U0lTmfnQ7DjRhs",
@@ -1311,77 +1045,63 @@
       appId: "1:1021872695105:web:f2704e5e1bd073358c23c0"
     };
 
-    const MAP_W = 44;
-    const MAP_H = 34;
+    const MAP_W = 38;
+    const MAP_H = 28;
     const TILE = 44;
-    const WORLD_W = MAP_W * TILE;
-    const WORLD_H = MAP_H * TILE;
 
     const ROLES = {
       SCANNER: {
         id: 'SCANNER', name: 'SCANNER', icon: '📡', color: '#38bdf8',
-        ability: 'DEEP SONAR', cd: 9,
-        desc: '<b>Active:</b> Sonar pulse reveals all monsters, vaults & relics through walls (6.5s self / 3s team).<br><b>Passive:</b> +25% flashlight range & width.'
+        tool: 'SONAR PULSE', cd: 9,
+        desc: '<b>Space:</b> Wide Sonar reveals loot, vaults, doors & monsters through walls for the squad (6.5s).<br><b>Passive:</b> +25% ping radius & monster direction arrows.'
       },
       BREACHER: {
-        id: 'BREACHER', name: 'BREACHER', icon: '💥', color: '#fb923c',
-        ability: 'THERMAL BREACH', cd: 8,
-        desc: '<b>Active:</b> Cuts open adjacent Locked Vault Doors OR unleashes a 2s stun shockwave (loud!).<br><b>Passive:</b> Carries Heavy Relics at 82% speed & throws 50% farther.'
+        id: 'BREACHER', name: 'BREACHER', icon: '💥', color: '#f59e0b',
+        tool: 'OVERDRIVE DASH', cd: 8,
+        desc: '<b>Space:</b> 4s burst speed + immune to heavy loot slow.<br><b>Passive:</b> Hacks vaults silently in 2.0s (vs 5.5s) & carries Heavy Relics at 100% speed.'
       },
       ENGINEER: {
-        id: 'ENGINEER', name: 'ENGINEER', icon: '🔦', color: '#facc15',
-        ability: 'CHEM FLARE', cd: 10,
-        desc: '<b>Active:</b> Throws a bright 20s Chemical Flare that freezes light-sensitive Weepers.<br><b>Passive:</b> Press <b>R</b> to deadbolt Blast Doors (10s hold); sees doors on minimap.'
+        id: 'ENGINEER', name: 'ENGINEER', icon: '🔦', color: '#10b981',
+        tool: 'CHEM FLARE', cd: 10,
+        desc: '<b>Space:</b> Deploys a 22s bright Flare (lights room & freezes Weepers).<br><b>Passive:</b> Press <b>R</b> to remotely toggle & reinforce Blast Doors (3x hold).'
       },
       MEDIC: {
-        id: 'MEDIC', name: 'MEDIC', icon: '🩺', color: '#34d399',
-        ability: 'EMP STASIS', cd: 11,
-        desc: '<b>Active:</b> 4s monster EMP stun + 4s Adrenaline Speed Boost for nearby teammates.<br><b>Passive:</b> Revives in 1.5s (100% HP) + subtle healing aura.'
+        id: 'MEDIC', name: 'MEDIC', icon: '🩺', color: '#f43f5e',
+        tool: 'EMP SHOCKWAVE', cd: 11,
+        desc: '<b>Space:</b> Stuns nearby monsters for 3.5s & heals nearby allies +25 HP.<br><b>Passive:</b> Revives downed teammates in 1.6s to 100% HP.'
       }
     };
 
-    const MUTATORS = [
-      { id: 'STANDARD', name: 'STANDARD OPS', lootMult: 1.0, dark: false, echo: 1.0, timeMod: 0, extraVault: false, lockdown: false },
-      { id: 'BLACKOUT', name: 'TOTAL BLACKOUT', lootMult: 1.25, dark: true, echo: 1.0, timeMod: 0, extraVault: false, lockdown: false },
-      { id: 'VAULTS', name: 'HIGH-SECURITY VAULTS', lootMult: 1.15, dark: false, echo: 1.0, timeMod: 0, extraVault: true, lockdown: false },
-      { id: 'ECHO', name: 'ACOUSTIC ECHO', lootMult: 1.20, dark: false, echo: 1.45, timeMod: 0, extraVault: false, lockdown: false },
-      { id: 'UNSTABLE', name: 'UNSTABLE REACTOR', lootMult: 1.25, dark: false, echo: 1.0, timeMod: -30, extraVault: false, lockdown: false },
-      { id: 'LOCKDOWN', name: 'LOCKDOWN PROTOCOL', lootMult: 1.15, dark: false, echo: 1.0, timeMod: 0, extraVault: false, lockdown: true }
+    const MODIFIERS = [
+      { id: 'STANDARD', name: 'STANDARD OPS',       lootMult: 1.0,  narrow: false, heavyBonus: false, extraSent: false, timeMod: 0,   fastMon: false, extraShop: false },
+      { id: 'OUTAGE',   name: 'POWER OUTAGE',       lootMult: 1.20, narrow: true,  heavyBonus: false, extraSent: false, timeMod: 0,   fastMon: false, extraShop: false },
+      { id: 'SALVAGE',  name: 'HEAVY SALVAGE',      lootMult: 1.15, narrow: false, heavyBonus: true,  extraSent: false, timeMod: 0,   fastMon: false, extraShop: false },
+      { id: 'SENSORS',  name: 'MOTION SENSORS',     lootMult: 1.15, narrow: false, heavyBonus: false, extraSent: true,  timeMod: 0,   fastMon: false, extraShop: false },
+      { id: 'SEISMIC',  name: 'SEISMIC INSTABILITY',lootMult: 1.25, narrow: false, heavyBonus: false, extraSent: false, timeMod: -30, fastMon: false, extraShop: false },
+      { id: 'BIOSURGE', name: 'BIO-SURGE',          lootMult: 1.10, narrow: false, heavyBonus: false, extraSent: false, timeMod: 0,   fastMon: true,  extraShop: true  }
     ];
 
     const UPGRADES_POOL = [
-      { id: 'optics',   name: 'Wide-Beam Optics',    cost: 120, desc: '+30% flashlight range & cone width for the entire squad.' },
-      { id: 'servos',   name: 'Exo-Servos',          cost: 140, desc: '+25% carry speed with Heavy Relics for everyone.' },
-      { id: 'cores',    name: 'Overclocked Cores',   cost: 150, desc: '-22% active ability cooldowns for all operatives.' },
-      { id: 'dampener', name: 'Acoustic Dampeners',  cost: 130, desc: '-40% noise ripple radius from sprinting & throwing.' },
-      { id: 'bulkhead', name: 'Reinforced Bulkheads',cost: 120, desc: 'Closed & sealed Blast Doors hold monsters 2x longer.' },
-      { id: 'thruster', name: 'Kinetic Thrusters',   cost: 145, desc: '+15% move speed & faster stamina regeneration.' },
-      { id: 'flares',   name: 'Emergency Flares',    cost: 115, desc: 'Flares & Sonar pulses last 40% longer and cover wider area.' },
-      { id: 'nanites',  name: 'Med-Nanites',         cost: 150, desc: '+30 Max HP & faster revives for every squad member.' },
-      { id: 'magnets',  name: 'Magnetized Gloves',   cost: 125, desc: 'Auto-collect nearby light loot & +35% throw distance.' },
-      { id: 'fence',    name: 'Black Market Fence',  cost: 165, desc: '+25% payout on all extracted loot & relics.' }
+      { id: 'optics',   name: 'Wide-Beam Optics',     cost: 110, desc: '+30% flashlight range & cone width for the entire squad.' },
+      { id: 'treads',   name: 'Silent Treads',        cost: 115, desc: '-40% noise ripple radius from sprinting & throwing.' },
+      { id: 'battery',  name: 'High-Cap Batteries',   cost: 130, desc: '-20% Role Tool cooldowns for all operatives.' },
+      { id: 'harness',  name: 'Exo-Harnesses',        cost: 125, desc: '+25% carry speed with Heavy Relics for everyone.' },
+      { id: 'seals',    name: 'Reinforced Blast Seals',cost: 110, desc: 'Closed & sealed Blast Doors hold monsters 2x longer.' },
+      { id: 'biogel',   name: 'Bio-Gel Kits',         cost: 135, desc: '+30 Max HP & faster revives for all teammates.' },
+      { id: 'scanner',  name: 'Lucky Scanner',        cost: 145, desc: '+25% credit payout on all extracted loot & relics.' },
+      { id: 'adren',    name: 'Adrenaline Boost',     cost: 130, desc: '+15% base movement speed & faster stamina regen.' },
+      { id: 'thruster', name: 'Heavy Thrusters',      cost: 115, desc: '+40% throw distance & longer Flare/Sonar duration.' },
+      { id: 'shield',   name: 'Shield Capacitors',    cost: 140, desc: 'Reduce monster hit damage by 25% for the squad.' }
     ];
 
-    const LOOT_TYPES = {
-      light: [
-        { name: 'Data Drive', val: 40, color: '#38bdf8', weight: 'light', speed: 1.0 },
-        { name: 'Micro-Core', val: 50, color: '#22d3ee', weight: 'light', speed: 1.0 },
-        { name: 'Bio-Sample', val: 55, color: '#34d399', weight: 'light', speed: 1.0 }
-      ],
-      medium: [
-        { name: 'Fusion Cell', val: 85, color: '#facc15', weight: 'medium', speed: 0.85 },
-        { name: 'Cipher Key',  val: 100, color: '#fb923c', weight: 'medium', speed: 0.85 }
-      ],
-      heavy: [
-        { name: 'Quantum Core', val: 175, color: '#c084fc', weight: 'heavy', speed: 0.55 },
-        { name: 'Gold Bullion', val: 200, color: '#fbbf24', weight: 'heavy', speed: 0.55 },
-        { name: 'Cryo-Relic',   val: 230, color: '#f472b6', weight: 'heavy', speed: 0.55 }
-      ],
-      keycard: { name: 'Vault Keycard', val: 0, color: '#facc15', weight: 'keycard', speed: 1.0 }
+    const LOOT_TABLE = {
+      light:  [{ name: 'Data Drive', val: 45, color: '#38bdf8', weight: 'light' }, { name: 'Bio-Sample', val: 55, color: '#10b981', weight: 'light' }],
+      medium: [{ name: 'Fusion Cell', val: 90, color: '#f59e0b', weight: 'medium' }],
+      heavy:  [{ name: 'Quantum Core', val: 185, color: '#a855f7', weight: 'heavy' }, { name: 'Cryo-Relic', val: 220, color: '#f43f5e', weight: 'heavy' }]
     };
 
     // =========================================================================
-    // 2. PROCEDURAL WEB AUDIO ENGINE
+    // 2. WEB AUDIO PROCEDURAL SFX ENGINE
     // =========================================================================
     class SoundEngine {
       constructor() { this.ctx = null; this.muted = false; }
@@ -1402,80 +1122,48 @@
         o.connect(g); g.connect(this.ctx.destination);
 
         if (type === 'sonar') {
-          o.type = 'sine';
-          o.frequency.setValueAtTime(1100, t);
-          o.frequency.exponentialRampToValueAtTime(520, t + 0.45);
-          g.gain.setValueAtTime(0.12, t);
-          g.gain.exponentialRampToValueAtTime(0.001, t + 0.48);
+          o.type = 'sine'; o.frequency.setValueAtTime(1150, t); o.frequency.exponentialRampToValueAtTime(480, t + 0.45);
+          g.gain.setValueAtTime(0.11, t); g.gain.exponentialRampToValueAtTime(0.001, t + 0.48);
           o.start(t); o.stop(t + 0.5);
         } else if (type === 'loot') {
-          o.type = 'triangle';
-          o.frequency.setValueAtTime(580, t);
-          o.frequency.setValueAtTime(880, t + 0.06);
-          g.gain.setValueAtTime(0.12, t);
-          g.gain.exponentialRampToValueAtTime(0.001, t + 0.22);
-          o.start(t); o.stop(t + 0.24);
-        } else if (type === 'bank') {
-          o.type = 'triangle';
-          o.frequency.setValueAtTime(523, t);
-          o.frequency.setValueAtTime(659, t + 0.07);
-          o.frequency.setValueAtTime(1046, t + 0.14);
-          g.gain.setValueAtTime(0.14, t);
-          g.gain.exponentialRampToValueAtTime(0.001, t + 0.35);
-          o.start(t); o.stop(t + 0.36);
-        } else if (type === 'door') {
-          o.type = 'sawtooth';
-          o.frequency.setValueAtTime(130, t);
-          o.frequency.exponentialRampToValueAtTime(55, t + 0.18);
-          g.gain.setValueAtTime(0.12, t);
-          g.gain.exponentialRampToValueAtTime(0.001, t + 0.2);
+          o.type = 'triangle'; o.frequency.setValueAtTime(560, t); o.frequency.setValueAtTime(840, t + 0.06);
+          g.gain.setValueAtTime(0.11, t); g.gain.exponentialRampToValueAtTime(0.001, t + 0.2);
           o.start(t); o.stop(t + 0.22);
-        } else if (type === 'breach' || type === 'emp') {
-          o.type = 'sawtooth';
-          o.frequency.setValueAtTime(type === 'emp' ? 760 : 260, t);
-          o.frequency.exponentialRampToValueAtTime(48, t + 0.32);
-          g.gain.setValueAtTime(0.16, t);
-          g.gain.exponentialRampToValueAtTime(0.001, t + 0.35);
-          o.start(t); o.stop(t + 0.36);
-        } else if (type === 'flare') {
-          o.type = 'square';
-          o.frequency.setValueAtTime(420, t);
-          o.frequency.exponentialRampToValueAtTime(920, t + 0.12);
-          g.gain.setValueAtTime(0.08, t);
-          g.gain.exponentialRampToValueAtTime(0.001, t + 0.16);
-          o.start(t); o.stop(t + 0.18);
-        } else if (type === 'hit') {
-          o.type = 'sawtooth';
-          o.frequency.setValueAtTime(160, t);
-          o.frequency.exponentialRampToValueAtTime(40, t + 0.28);
-          g.gain.setValueAtTime(0.18, t);
-          g.gain.exponentialRampToValueAtTime(0.001, t + 0.3);
-          o.start(t); o.stop(t + 0.32);
-        } else if (type === 'alarm') {
-          o.type = 'square';
-          o.frequency.setValueAtTime(620, t);
-          o.frequency.setValueAtTime(440, t + 0.15);
-          g.gain.setValueAtTime(0.08, t);
-          g.gain.exponentialRampToValueAtTime(0.001, t + 0.32);
+        } else if (type === 'deposit') {
+          o.type = 'triangle'; o.frequency.setValueAtTime(523, t); o.frequency.setValueAtTime(659, t + 0.07); o.frequency.setValueAtTime(1046, t + 0.14);
+          g.gain.setValueAtTime(0.13, t); g.gain.exponentialRampToValueAtTime(0.001, t + 0.32);
           o.start(t); o.stop(t + 0.34);
         } else if (type === 'ping') {
-          o.type = 'sine';
-          o.frequency.setValueAtTime(880, t);
-          o.frequency.setValueAtTime(1320, t + 0.05);
-          g.gain.setValueAtTime(0.09, t);
-          g.gain.exponentialRampToValueAtTime(0.001, t + 0.18);
+          o.type = 'sine'; o.frequency.setValueAtTime(880, t); o.frequency.setValueAtTime(1320, t + 0.05);
+          g.gain.setValueAtTime(0.09, t); g.gain.exponentialRampToValueAtTime(0.001, t + 0.16);
+          o.start(t); o.stop(t + 0.18);
+        } else if (type === 'flare') {
+          o.type = 'square'; o.frequency.setValueAtTime(420, t); o.frequency.exponentialRampToValueAtTime(920, t + 0.12);
+          g.gain.setValueAtTime(0.07, t); g.gain.exponentialRampToValueAtTime(0.001, t + 0.16);
+          o.start(t); o.stop(t + 0.18);
+        } else if (type === 'emp' || type === 'hit') {
+          o.type = 'sawtooth'; o.frequency.setValueAtTime(type === 'emp' ? 700 : 160, t); o.frequency.exponentialRampToValueAtTime(45, t + 0.3);
+          g.gain.setValueAtTime(0.15, t); g.gain.exponentialRampToValueAtTime(0.001, t + 0.32);
+          o.start(t); o.stop(t + 0.34);
+        } else if (type === 'door') {
+          o.type = 'sawtooth'; o.frequency.setValueAtTime(130, t); o.frequency.exponentialRampToValueAtTime(55, t + 0.16);
+          g.gain.setValueAtTime(0.1, t); g.gain.exponentialRampToValueAtTime(0.001, t + 0.18);
           o.start(t); o.stop(t + 0.2);
+        } else if (type === 'alarm') {
+          o.type = 'square'; o.frequency.setValueAtTime(640, t); o.frequency.setValueAtTime(440, t + 0.14);
+          g.gain.setValueAtTime(0.08, t); g.gain.exponentialRampToValueAtTime(0.001, t + 0.28);
+          o.start(t); o.stop(t + 0.3);
         }
       }
     }
     const sfx = new SoundEngine();
 
     // =========================================================================
-    // 3. DETERMINISTIC PRNG & PROCEDURAL MAP GENERATOR
+    // 3. DETERMINISTIC PROCEDURAL FACILITY GENERATOR (38x28)
     // =========================================================================
     function mulberry32(seed) {
       let a = seed >>> 0;
-      return function () {
+      return () => {
         a |= 0; a = (a + 0x6D2B79F5) | 0;
         let t = Math.imul(a ^ (a >>> 15), 1 | a);
         t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
@@ -1483,142 +1171,110 @@
       };
     }
 
-    function generateFacilityMap(seed, floor, mutator) {
+    function generateMap(seed, floor) {
       const rng = mulberry32((seed + floor * 7919) >>> 0);
-      // 1 = wall, 0 = floor, 2 = pod bay floor
       const grid = Array.from({ length: MAP_H }, () => new Uint8Array(MAP_W).fill(1));
       const rooms = [];
 
-      // 1. Extraction Pod Bay (left-center safe zone)
-      const podRoom = { x: 2, y: 13, w: 7, h: 8, type: 'POD BAY', label: 'POD BAY', isPod: true };
-      rooms.push(podRoom);
-      carveRect(grid, podRoom.x, podRoom.y, podRoom.w, podRoom.h, 2);
+      // 1. Extraction Pod Bay
+      const pod = { x: 2, y: 11, w: 6, h: 6, label: 'POD BAY', isPod: true };
+      rooms.push(pod);
+      carveRect(grid, pod.x, pod.y, pod.w, pod.h, 2);
 
-      // 2. Carve random facility rooms
-      const roomNames = ['SECTOR A', 'SERVER BAY', 'BIO LAB', 'STORAGE', 'MED BAY', 'REACTOR WING', 'ARCHIVE', 'CRYO LAB'];
-      const targetRooms = 11 + Math.min(4, floor);
-      for (let attempt = 0; attempt < 95 && rooms.length < targetRooms; attempt++) {
-        const w = 5 + Math.floor(rng() * 5);
-        const h = 4 + Math.floor(rng() * 5);
-        const x = 10 + Math.floor(rng() * (MAP_W - w - 12));
+      // 2. Random Facility Rooms
+      const names = ['LAB A', 'SERVER BAY', 'STORAGE', 'CRYO WING', 'ARCHIVE', 'MED BAY', 'REACTOR', 'CORE'];
+      for (let i = 0; i < 80 && rooms.length < 11; i++) {
+        const w = 5 + Math.floor(rng() * 4);
+        const h = 4 + Math.floor(rng() * 4);
+        const x = 9 + Math.floor(rng() * (MAP_W - w - 11));
         const y = 2 + Math.floor(rng() * (MAP_H - h - 4));
         if (rooms.some(r => x < r.x + r.w + 2 && x + w + 2 > r.x && y < r.y + r.h + 2 && y + h + 2 > r.y)) continue;
-        const label = roomNames[rooms.length % roomNames.length];
-        const room = { x, y, w, h, type: 'ROOM', label, isVault: false };
-        rooms.push(room);
+        rooms.push({ x, y, w, h, label: names[rooms.length % names.length], isVault: false, isSyncVault: false });
         carveRect(grid, x, y, w, h, 0);
       }
 
-      // Mark 1–2 farthest rooms as Locked Vaults
-      const sortedByDist = rooms.slice(1).sort((a, b) =>
-        Math.hypot(b.x - podRoom.x, b.y - podRoom.y) - Math.hypot(a.x - podRoom.x, a.y - podRoom.y)
-      );
-      const vaultCount = mutator.extraVault ? 2 : (floor >= 2 ? 2 : 1);
-      for (let i = 0; i < Math.min(vaultCount, sortedByDist.length); i++) {
-        sortedByDist[i].isVault = true;
-        sortedByDist[i].label = 'VAULT';
-      }
+      // Designate 1 Locked Vault & 1 Sync Vault (2-Pad Co-op Puzzle)
+      const farRooms = rooms.slice(1).sort((a, b) => Math.hypot(b.x - pod.x, b.y - pod.y) - Math.hypot(a.x - pod.x, a.y - pod.y));
+      if (farRooms[0]) { farRooms[0].isSyncVault = true; farRooms[0].label = 'SYNC VAULT'; }
+      if (farRooms[1]) { farRooms[1].isVault = true; farRooms[1].label = 'LOCKED VAULT'; }
 
-      // 3. Connect all rooms via minimum spanning tree + extra loops (100% connectivity)
-      const doorCandidates = [];
+      // 3. Connect ALL rooms (Guaranteed 100% Connectivity)
+      const doorPts = [];
       for (let i = 1; i < rooms.length; i++) {
         const a = rooms[i];
-        let bestJ = 0, bestD = 9999;
+        let best = rooms[0], bestD = 9999;
         for (let j = 0; j < i; j++) {
-          const d = Math.hypot((a.x + a.w / 2) - (rooms[j].x + rooms[j].w / 2), (a.y + a.h / 2) - (rooms[j].y + rooms[j].h / 2));
-          if (d < bestD) { bestD = d; bestJ = j; }
+          const d = Math.hypot(a.x - rooms[j].x, a.y - rooms[j].y);
+          if (d < bestD) { bestD = d; best = rooms[j]; }
         }
-        const b = rooms[bestJ];
-        const doorPt = carveCorridor(grid, Math.floor(a.x + a.w / 2), Math.floor(a.y + a.h / 2), Math.floor(b.x + b.w / 2), Math.floor(b.y + b.h / 2), rng);
-        if (doorPt) doorCandidates.push({ ...doorPt, isVaultDoor: a.isVault });
+        const pt = carveCorridor(grid, Math.floor(a.x + a.w / 2), Math.floor(a.y + a.h / 2), Math.floor(best.x + best.w / 2), Math.floor(best.y + best.h / 2), rng);
+        if (pt) doorPts.push(pt);
       }
-
-      // Extra loop corridors for tactical flanking
-      for (let k = 0; k < 4; k++) {
+      // Extra loop corridors
+      for (let k = 0; k < 3; k++) {
         const a = rooms[Math.floor(rng() * rooms.length)];
         const b = rooms[Math.floor(rng() * rooms.length)];
-        if (a !== b && !a.isVault && !b.isVault) {
+        if (a !== b && !a.isVault && !b.isVault && !a.isSyncVault && !b.isSyncVault) {
           carveCorridor(grid, Math.floor(a.x + a.w / 2), Math.floor(a.y + a.h / 2), Math.floor(b.x + b.w / 2), Math.floor(b.y + b.h / 2), rng);
         }
       }
 
-      // 4. Build Doors (Vault Doors + Blast Doors)
+      // 4. Doors & Sync Pads
       const doors = [];
-      const usedKeys = new Set();
+      const used = new Set();
+      let syncPads = [];
+
       rooms.forEach(r => {
-        if (!r.isVault) return;
-        // Find perimeter entrance tile for vault
-        const ent = findRoomEntrance(grid, r);
-        if (ent && !usedKeys.has(`${ent.tx},${ent.ty}`)) {
-          usedKeys.add(`${ent.tx},${ent.ty}`);
-          doors.push({ id: `d_${doors.length}`, tx: ent.tx, ty: ent.ty, type: 'vault', open: false, sealed: true, hp: 999 });
+        if (!r.isVault && !r.isSyncVault) return;
+        const ent = findEntrance(grid, r);
+        if (ent) {
+          used.add(`${ent.tx},${ent.ty}`);
+          doors.push({
+            id: `d_${doors.length}`, tx: ent.tx, ty: ent.ty,
+            type: r.isSyncVault ? 'sync' : 'vault',
+            open: false, sealed: true, hp: 999, hackProgress: 0
+          });
+          if (r.isSyncVault) {
+            // Place 2 floor pads near the Sync Vault entrance
+            const px = (ent.tx + 0.5) * TILE, py = (ent.ty + 0.5) * TILE;
+            syncPads = [
+              { x: px - 54, y: py + 44, active: false },
+              { x: px + 54, y: py + 44, active: false }
+            ];
+          }
         }
       });
 
       let blastCount = 0;
-      for (const c of doorCandidates) {
-        if (blastCount >= 6) break;
-        if (c.isVaultDoor) continue;
-        const k = `${c.tx},${c.ty}`;
-        if (usedKeys.has(k)) continue;
-        if (isChokepoint(grid, c.tx, c.ty)) {
-          usedKeys.add(k);
-          doors.push({
-            id: `d_${doors.length}`, tx: c.tx, ty: c.ty, type: 'blast',
-            open: !mutator.lockdown,
-            sealed: Boolean(mutator.lockdown),
-            hp: mutator.lockdown ? 10 : 3
-          });
+      for (const p of doorPts) {
+        if (blastCount >= 5) break;
+        const k = `${p.tx},${p.ty}`;
+        if (used.has(k)) continue;
+        if (isChokepoint(grid, p.tx, p.ty)) {
+          used.add(k);
+          doors.push({ id: `d_${doors.length}`, tx: p.tx, ty: p.ty, type: 'blast', open: true, sealed: false, hp: 4 });
           blastCount++;
         }
       }
 
-      // 5. Emergency Hallway Lights (unless Total Blackout)
-      const lights = [];
-      if (!mutator.dark) {
-        rooms.forEach((r, idx) => {
-          if (idx === 0 || rng() < 0.45) {
-            lights.push({ x: (r.x + r.w / 2) * TILE, y: (r.y + r.h / 2) * TILE, r: idx === 0 ? 220 : 125, color: idx === 0 ? '#34d399' : '#38bdf8' });
-          }
-        });
-      } else {
-        lights.push({ x: (podRoom.x + podRoom.w / 2) * TILE, y: (podRoom.y + podRoom.h / 2) * TILE, r: 200, color: '#34d399' });
-      }
-
-      return { grid, rooms, podRoom, doors, lights };
+      return { grid, rooms, pod, doors, syncPads };
     }
 
-    function carveRect(grid, x, y, w, h, val) {
-      for (let ry = y; ry < y + h; ry++) {
-        for (let rx = x; rx < x + w; rx++) {
-          if (ry > 0 && ry < MAP_H - 1 && rx > 0 && rx < MAP_W - 1) grid[ry][rx] = val;
-        }
-      }
+    function carveRect(grid, x, y, w, h, v) {
+      for (let ry = y; ry < y + h; ry++)
+        for (let rx = x; rx < x + w; rx++)
+          if (ry > 0 && ry < MAP_H - 1 && rx > 0 && rx < MAP_W - 1) grid[ry][rx] = v;
     }
 
     function carveCorridor(grid, x1, y1, x2, y2, rng) {
-      let cx = x1, cy = y1;
-      let mid = null;
-      const horizFirst = rng() < 0.5;
-      const stepX = () => {
-        while (cx !== x2) {
-          cx += cx < x2 ? 1 : -1;
-          if (grid[cy][cx] === 1) grid[cy][cx] = 0;
-          if (!mid && Math.abs(cx - x1) === 3) mid = { tx: cx, ty: cy };
-        }
-      };
-      const stepY = () => {
-        while (cy !== y2) {
-          cy += cy < y2 ? 1 : -1;
-          if (grid[cy][cx] === 1) grid[cy][cx] = 0;
-          if (!mid && Math.abs(cy - y1) === 3) mid = { tx: cx, ty: cy };
-        }
-      };
-      if (horizFirst) { stepX(); stepY(); } else { stepY(); stepX(); }
+      let cx = x1, cy = y1, mid = null;
+      const sx = () => { while (cx !== x2) { cx += cx < x2 ? 1 : -1; if (grid[cy][cx] === 1) grid[cy][cx] = 0; if (!mid && Math.abs(cx - x1) === 3) mid = { tx: cx, ty: cy }; } };
+      const sy = () => { while (cy !== y2) { cy += cy < y2 ? 1 : -1; if (grid[cy][cx] === 1) grid[cy][cx] = 0; if (!mid && Math.abs(cy - y1) === 3) mid = { tx: cx, ty: cy }; } };
+      if (rng() < 0.5) { sx(); sy(); } else { sy(); sx(); }
       return mid;
     }
 
-    function findRoomEntrance(grid, r) {
+    function findEntrance(grid, r) {
       for (let x = r.x; x < r.x + r.w; x++) {
         if (r.y - 1 > 0 && grid[r.y - 1][x] === 0) return { tx: x, ty: r.y - 1 };
         if (r.y + r.h < MAP_H - 1 && grid[r.y + r.h][x] === 0) return { tx: x, ty: r.y + r.h };
@@ -1632,72 +1288,66 @@
 
     function isChokepoint(grid, tx, ty) {
       if (tx <= 1 || ty <= 1 || tx >= MAP_W - 2 || ty >= MAP_H - 2) return false;
-      const horiz = grid[ty - 1][tx] === 1 && grid[ty + 1][tx] === 1 && grid[ty][tx - 1] === 0 && grid[ty][tx + 1] === 0;
-      const vert = grid[ty][tx - 1] === 1 && grid[ty][tx + 1] === 1 && grid[ty - 1][tx] === 0 && grid[ty + 1][tx] === 0;
-      return horiz || vert;
+      return (grid[ty - 1][tx] === 1 && grid[ty + 1][tx] === 1 && grid[ty][tx - 1] === 0 && grid[ty][tx + 1] === 0) ||
+             (grid[ty][tx - 1] === 1 && grid[ty][tx + 1] === 1 && grid[ty - 1][tx] === 0 && grid[ty + 1][tx] === 0);
     }
 
     // =========================================================================
-    // 4. APPLICATION & NETWORK STATE
+    // 4. GLOBAL STATE & STRICT VIEW ROUTER
     // =========================================================================
+    const $ = id => document.getElementById(id);
     let db = null;
     let isConnected = false;
-    const uid = 'op_' + Math.random().toString(36).slice(2, 10);
+    const pid = 'p_' + Math.random().toString(36).slice(2, 10);
     let myRole = 'SCANNER';
 
     let roomCode = null;
+    let roomData = null;
+    let roomRef = null;
+    let myPlayerRef = null;
     let isHost = false;
-    let roomMeta = null;
-    let world = null;
-    let playersMap = {};
 
-    let metaRef = null, worldRef = null, playersRef = null, actionsRef = null, myPlayerRef = null;
-    let hostTimer = null, syncTimer = null;
-    let hostWorld = null;
+    let hostTimer = null;
+    let syncTimer = null;
+    let hostState = null;
 
-    // Local map & fog-of-war
-    let currentMapKey = '';
+    let mapKey = '';
     let mapData = null;
-    let fogExplored = null;
+    let fog = null;
 
-    // Local player physics
     const me = {
-      x: 220, y: 740, angle: 0, hp: 100, maxHp: 100,
-      stamina: 100, downed: false, sprinting: false, lightOn: true,
-      abilityCd: 0, ping: null, ready: false, invuln: 0, boostUntil: 0,
-      sonarUntil: 0
+      x: 200, y: 600, angle: 0, hp: 100, maxHp: 100, stamina: 100,
+      downed: false, sprinting: false, toolCd: 0, dashUntil: 0,
+      holdE: 0, ping: null
     };
 
     const keys = {};
-    const mouse = { x: 0, y: 0, worldX: 0, worldY: 0 };
+    const mouse = { x: 0, y: 0, wx: 0, wy: 0 };
     const cam = { x: 0, y: 0, shake: 0 };
-    let floatTexts = [];
     let localRipples = [];
+    let floatTexts = [];
     let prevBanked = 0;
 
-    // Offscreen lighting canvas
     const lightCanvas = document.createElement('canvas');
     const lightCtx = lightCanvas.getContext('2d');
-
-    // =========================================================================
-    // 5. DOM REFERENCES & HELPERS
-    // =========================================================================
-    const $ = id => document.getElementById(id);
 
     function showToast(msg, type = '') {
       const el = document.createElement('div');
       el.className = `toast ${type}`;
       el.textContent = msg;
-      $('toastWrap').appendChild(el);
-      setTimeout(() => el.remove(), 2600);
+      $('toast-wrap').appendChild(el);
+      setTimeout(() => el.remove(), 2800);
     }
 
-    function setScreen(id) {
-      ['screen-title', 'screen-lobby', 'screen-game', 'screen-shop', 'screen-gameover'].forEach(s => {
-        $(s).classList.toggle('active', s === id);
-      });
-      $('topBar').classList.toggle('hidden', id === 'screen-game');
-      if (id === 'screen-game') resizeCanvas();
+    function showView(viewId) {
+      const target = document.getElementById(viewId);
+      if (!target) {
+        console.error('showView failed: missing view', viewId);
+        return;
+      }
+      document.querySelectorAll('#app-body > .view').forEach(v => v.classList.remove('active'));
+      target.classList.add('active');
+      if (viewId === 'view-game') resizeCanvas();
     }
 
     function copyText(text, label) {
@@ -1705,258 +1355,226 @@
       ta.value = text;
       document.body.appendChild(ta);
       ta.select();
-      try {
-        document.execCommand('copy');
-        showToast(`${label} copied!`, 'ok');
-      } catch (_) {
-        showToast(text, 'ok');
-      }
+      try { document.execCommand('copy'); showToast(`${label} copied!`, 'success'); }
+      catch (_) { showToast(text, 'success'); }
       document.body.removeChild(ta);
     }
 
-    function toggleMute() {
-      sfx.muted = !sfx.muted;
-      $('btnMuteTop').textContent = sfx.muted ? '🔇 SFX: OFF' : '🔊 SFX: ON';
-      $('btnMuteGame').textContent = sfx.muted ? '🔇' : '🔊';
+    function getScalingInfo(playerCount) {
+      if (playerCount <= 1) return { label: '1P SOLO TEST', cls: 'solo', btnText: '🚀 LAUNCH SOLO TEST (1P)', cdMult: 0.85, quotaBase: 200 };
+      if (playerCount === 2) return { label: '2P DUO PROTOCOL', cls: '', btnText: '🚀 DEPLOY DUO SQUAD (2P)', cdMult: 0.85, quotaBase: 320 };
+      if (playerCount === 3) return { label: '3P TRIO PROTOCOL', cls: '', btnText: '🚀 DEPLOY TRIO SQUAD (3P)', cdMult: 1.0, quotaBase: 440 };
+      return { label: '4P FULL SQUAD', cls: '', btnText: '🚀 DEPLOY FULL SQUAD (4P)', cdMult: 1.0, quotaBase: 560 };
     }
-    $('btnMuteTop').addEventListener('click', toggleMute);
-    $('btnMuteGame').addEventListener('click', toggleMute);
+
+    function hasSynergy(playersObj) {
+      const arr = Object.values(playersObj || {});
+      if (arr.length < 2) return false;
+      const roles = new Set(arr.map(p => p.role));
+      return roles.size === arr.length;
+    }
 
     function hasUpgrade(id) {
-      return Boolean(world && world.upgrades && world.upgrades.includes(id));
+      const upgs = (roomData && roomData.state && roomData.state.upgrades) || [];
+      return upgs.includes(id);
     }
 
     // =========================================================================
-    // 6. FIREBASE CONNECTION & ROOM MANAGEMENT
+    // 5. FIREBASE INIT & ROOM OPERATIONS (WITH FULL TRY/CATCH GUARDS)
     // =========================================================================
     function initFirebase() {
       try {
         if (!firebase.apps.length) firebase.initializeApp(firebaseConfig);
         db = firebase.database();
-
         db.ref('.info/connected').on('value', snap => {
           isConnected = snap.val() === true;
-          $('connDot').className = `conn-dot ${isConnected ? 'online' : 'offline'}`;
-          $('connDotGame').className = `conn-dot ${isConnected ? 'online' : 'offline'}`;
-          $('connLabel').textContent = isConnected ? 'ONLINE' : 'OFFLINE';
-          $('btnCreateRoom').disabled = !isConnected;
-          $('btnJoinRoom').disabled = !isConnected;
+          $('conn-dot').className = `conn-dot ${isConnected ? 'online' : 'offline'}`;
+          $('conn-text').textContent = isConnected ? 'ONLINE' : 'OFFLINE';
+          $('btn-create-room').disabled = !isConnected;
+          $('btn-join-room').disabled = !isConnected;
         });
-      } catch (e) {
-        console.error(e);
-        showToast('Firebase connection failed', 'err');
+      } catch (err) {
+        console.error(err);
+        showToast('Error: ' + err.message, 'error');
       }
     }
 
     function genCode() {
-      const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
-      let s = '';
-      for (let i = 0; i < 4; i++) s += chars[Math.floor(Math.random() * chars.length)];
-      return s;
+      const alpha = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+      let out = '';
+      for (let i = 0; i < 4; i++) out += alpha[Math.floor(Math.random() * alpha.length)];
+      return out;
     }
 
     function getCallsign() {
-      const v = $('inputName').value.trim();
+      const v = $('input-callsign').value.trim();
       if (v) return v;
-      const defaults = ['Vance', 'Kestrel', 'Rook', 'Nyx', 'Cipher', 'Echo'];
-      return defaults[Math.floor(Math.random() * defaults.length)];
+      const names = ['Vance', 'Kestrel', 'Rook', 'Nyx', 'Cipher', 'Echo'];
+      return names[Math.floor(Math.random() * names.length)];
     }
 
     async function createRoom() {
-      if (!isConnected) return;
-      sfx.unlock();
-      const code = genCode();
-      const name = getCallsign();
-      await db.ref(`sector_zero_rooms/${code}/meta`).set({
-        hostId: uid,
-        status: 'lobby',
-        difficulty: 'STANDARD',
-        createdAt: Date.now()
-      });
-      const pRef = db.ref(`sector_zero_rooms/${code}/players/${uid}`);
-      await pRef.set({
-        id: uid, name, role: myRole,
-        x: 220, y: 740, angle: 0, hp: 100, downed: false,
-        sprinting: false, lightOn: true, abilityCd: 0,
-        ping: null, ready: false, lastSeen: Date.now()
-      });
-      pRef.onDisconnect().remove();
-      attachRoom(code);
-      showToast(`Room ${code} created!`, 'ok');
+      try {
+        if (!db || !isConnected) return showToast('Connecting to server...', 'error');
+        sfx.unlock();
+        $('btn-create-room').disabled = true;
+
+        const code = genCode();
+        const name = getCallsign();
+        const initialRoom = {
+          meta: { hostId: pid, status: 'lobby', difficulty: 'STANDARD', createdAt: Date.now() },
+          players: {
+            [pid]: { id: pid, name, role: myRole, x: 200, y: 600, angle: 0, hp: 100, downed: false, sprinting: false, ping: null, joinedAt: Date.now() }
+          }
+        };
+
+        await db.ref('sector_zero_rooms/' + code).set(initialRoom);
+        roomCode = code;
+        roomData = initialRoom;
+        isHost = true;
+
+        attachRoomListener(code);
+        renderLobby();
+        showView('view-lobby');
+        showToast(`Room ${code} created!`, 'success');
+      } catch (err) {
+        console.error(err);
+        showToast('Error: ' + err.message, 'error');
+      } finally {
+        $('btn-create-room').disabled = !isConnected;
+      }
     }
 
     async function joinRoom() {
-      if (!isConnected) return;
-      sfx.unlock();
-      const code = $('inputCode').value.trim().toUpperCase();
-      if (code.length !== 4) return showToast('Enter a 4-character room code', 'err');
+      try {
+        if (!db || !isConnected) return showToast('Connecting to server...', 'error');
+        sfx.unlock();
+        const code = $('input-room-code').value.trim().toUpperCase();
+        if (code.length !== 4) return showToast('Enter a 4-character room code', 'error');
 
-      const metaSnap = await db.ref(`sector_zero_rooms/${code}/meta`).once('value');
-      if (!metaSnap.exists()) return showToast('Room not found', 'err');
-      const meta = metaSnap.val();
-      if (meta.status === 'playing') return showToast('Expedition already in progress', 'err');
+        $('btn-join-room').disabled = true;
+        const snap = await db.ref('sector_zero_rooms/' + code).once('value');
+        if (!snap.exists()) return showToast('Room not found!', 'error');
 
-      const pSnap = await db.ref(`sector_zero_rooms/${code}/players`).once('value');
-      const existing = pSnap.val() || {};
-      if (Object.keys(existing).length >= 4 && !existing[uid]) return showToast('Room is full (4/4)', 'err');
+        const data = snap.val() || {};
+        const players = data.players || {};
+        if (Object.keys(players).length >= 4 && !players[pid]) return showToast('Room is full (4/4)', 'error');
+        if (data.meta && data.meta.status === 'playing') return showToast('Mission already in progress', 'error');
 
-      const name = getCallsign();
-      const pRef = db.ref(`sector_zero_rooms/${code}/players/${uid}`);
-      await pRef.set({
-        id: uid, name, role: myRole,
-        x: 220, y: 740, angle: 0, hp: 100, downed: false,
-        sprinting: false, lightOn: true, abilityCd: 0,
-        ping: null, ready: false, lastSeen: Date.now()
-      });
-      pRef.onDisconnect().remove();
-      attachRoom(code);
-      showToast(`Joined Room ${code}`, 'ok');
+        const name = getCallsign();
+        const playerObj = { id: pid, name, role: myRole, x: 200, y: 600, angle: 0, hp: 100, downed: false, sprinting: false, ping: null, joinedAt: Date.now() };
+        await db.ref(`sector_zero_rooms/${code}/players/${pid}`).set(playerObj);
+
+        roomCode = code;
+        roomData = { ...data, players: { ...players, [pid]: playerObj } };
+        isHost = (data.meta && data.meta.hostId === pid);
+
+        attachRoomListener(code);
+        renderLobby();
+        showView('view-lobby');
+        showToast(`Joined Room ${code}!`, 'success');
+      } catch (err) {
+        console.error(err);
+        showToast('Error: ' + err.message, 'error');
+      } finally {
+        $('btn-join-room').disabled = !isConnected;
+      }
     }
 
-    function attachRoom(code) {
+    function attachRoomListener(code) {
       detachRoom();
       roomCode = code;
-      $('lobbyCode').textContent = code;
-      setScreen('lobby');
+      roomRef = db.ref('sector_zero_rooms/' + code);
+      myPlayerRef = db.ref(`sector_zero_rooms/${code}/players/${pid}`);
+      myPlayerRef.onDisconnect().remove();
 
-      metaRef = db.ref(`sector_zero_rooms/${code}/meta`);
-      worldRef = db.ref(`sector_zero_rooms/${code}/world`);
-      playersRef = db.ref(`sector_zero_rooms/${code}/players`);
-      actionsRef = db.ref(`sector_zero_rooms/${code}/actions`);
-      myPlayerRef = db.ref(`sector_zero_rooms/${code}/players/${uid}`);
-
-      metaRef.on('value', snap => {
-        if (!snap.exists()) { leaveRoom(false); return; }
-        roomMeta = snap.val();
-        isHost = roomMeta.hostId === uid;
-        onMetaUpdate();
-      });
-
-      playersRef.on('value', snap => {
-        const raw = snap.val() || {};
-        const next = {};
-        Object.values(raw).forEach(p => {
-          const prev = playersMap[p.id];
-          next[p.id] = {
-            ...p,
-            rx: prev ? prev.rx : p.x,
-            ry: prev ? prev.ry : p.y,
-            ra: prev ? prev.ra : p.angle
-          };
-        });
-        playersMap = next;
-
-        // Automatic Host Failover (lowest active player ID)
-        if (roomMeta && !next[roomMeta.hostId]) {
-          const ids = Object.keys(next).sort();
-          if (ids.length > 0 && ids[0] === uid) {
-            metaRef.update({ hostId: uid });
-            showToast('Host left — you are now Host', 'ok');
+      roomRef.on('value', snap => {
+        try {
+          if (!snap.exists()) {
+            leaveRoom(false);
+            return;
           }
-        }
-        renderLobby();
-        if (roomMeta && roomMeta.status === 'shop') renderShop();
-      });
+          roomData = snap.val() || {};
+          const meta = roomData.meta || { hostId: pid, status: 'lobby', difficulty: 'STANDARD' };
+          const players = roomData.players || {};
 
-      worldRef.on('value', snap => {
-        world = snap.val();
-        if (!world) return;
-        ensureLocalMap();
-        if (world.banked > prevBanked) {
-          sfx.play('bank');
-          floatTexts.push({ x: me.x, y: me.y - 30, text: `+$${world.banked - prevBanked} BANKED!`, color: '#34d399', life: 60 });
-        }
-        prevBanked = world.banked || 0;
-        if (roomMeta && roomMeta.status === 'playing') updateGameHUD();
-        if (roomMeta && roomMeta.status === 'shop') renderShop();
-        if (roomMeta && roomMeta.status === 'gameover') renderGameOver();
-      });
+          // Host Failover
+          if (!players[meta.hostId]) {
+            const ids = Object.keys(players).sort();
+            if (ids.length > 0 && ids[0] === pid) {
+              db.ref(`sector_zero_rooms/${code}/meta/hostId`).set(pid);
+              showToast('Host disconnected — you are now Host', 'success');
+            }
+          }
+          isHost = meta.hostId === pid;
 
-      actionsRef.on('child_added', snap => {
-        if (!isHost || !hostWorld) return;
-        const act = snap.val();
-        if (act) processHostAction(act);
-        snap.ref.remove();
+          // Process pending actions if host
+          if (isHost && roomData.actions && hostState) {
+            Object.entries(roomData.actions).forEach(([k, act]) => {
+              if (act) processHostAction(act);
+              db.ref(`sector_zero_rooms/${code}/actions/${k}`).remove();
+            });
+          }
+
+          // Route view by status
+          if (meta.status === 'lobby') {
+            stopLoops();
+            renderLobby();
+            showView('view-lobby');
+          } else if (meta.status === 'playing') {
+            ensureMap();
+            if (roomData.state && roomData.state.banked > prevBanked) {
+              sfx.play('deposit');
+              floatTexts.push({ x: me.x, y: me.y - 28, text: `+$${roomData.state.banked - prevBanked} BANKED!`, color: '#10b981', life: 55 });
+            }
+            prevBanked = (roomData.state && roomData.state.banked) || 0;
+            showView('view-game');
+            startLoops();
+            updateGameHUD();
+          } else if (meta.status === 'shop') {
+            stopLoops();
+            renderShop();
+            showView('view-shop');
+          } else if (meta.status === 'summary') {
+            stopLoops();
+            renderSummary();
+            showView('view-summary');
+          }
+        } catch (err) {
+          console.error(err);
+          showToast('Error: ' + err.message, 'error');
+        }
       });
     }
 
     function detachRoom() {
       stopLoops();
-      if (metaRef) { metaRef.off(); metaRef = null; }
-      if (worldRef) { worldRef.off(); worldRef = null; }
-      if (playersRef) { playersRef.off(); playersRef = null; }
-      if (actionsRef) { actionsRef.off(); actionsRef = null; }
+      if (roomRef) { roomRef.off(); roomRef = null; }
       myPlayerRef = null;
     }
 
     async function leaveRoom(removeSelf = true) {
-      const ref = myPlayerRef;
+      const pRef = myPlayerRef;
       detachRoom();
-      roomCode = null; roomMeta = null; world = null; hostWorld = null; playersMap = {};
-      setScreen('title');
-      if (removeSelf && ref) { try { await ref.remove(); } catch (_) {} }
-    }
-
-    function onMetaUpdate() {
-      if (!roomMeta) return;
-      document.querySelectorAll('.diff-btn').forEach(b => {
-        b.classList.toggle('active', b.dataset.diff === roomMeta.difficulty);
-        b.disabled = !isHost;
-      });
-
-      if (roomMeta.status === 'lobby') {
-        stopLoops();
-        setScreen('lobby');
-        renderLobby();
-      } else if (roomMeta.status === 'playing') {
-        setScreen('game');
-        startLoops();
-      } else if (roomMeta.status === 'shop') {
-        stopLoops();
-        setScreen('shop');
-        renderShop();
-      } else if (roomMeta.status === 'gameover') {
-        stopLoops();
-        setScreen('gameover');
-        renderGameOver();
-      }
-    }
-
-    function ensureLocalMap() {
-      if (!world) return;
-      const key = `${world.seed}_${world.floor}_${world.mutatorId}`;
-      if (key === currentMapKey && mapData) return;
-      currentMapKey = key;
-      const mut = MUTATORS.find(m => m.id === world.mutatorId) || MUTATORS[0];
-      mapData = generateFacilityMap(world.seed, world.floor, mut);
-      fogExplored = Array.from({ length: MAP_H }, () => new Uint8Array(MAP_W));
-
-      // Reset local player to Pod Bay
-      me.x = (mapData.podRoom.x + 2 + Math.random() * 3) * TILE;
-      me.y = (mapData.podRoom.y + 2 + Math.random() * 3) * TILE;
-      me.maxHp = hasUpgrade('nanites') ? 130 : 100;
-      me.hp = me.maxHp;
-      me.downed = false;
-      me.stamina = 100;
-      me.abilityCd = 0;
-      me.ready = false;
-      prevBanked = world.banked || 0;
+      roomCode = null; roomData = null; hostState = null;
+      showView('view-title');
+      if (removeSelf && pRef) { try { await pRef.remove(); } catch (_) {} }
     }
 
     // =========================================================================
-    // 7. LOBBY UI RENDERING
+    // 6. LOBBY RENDERING
     // =========================================================================
     function renderRoleCards() {
-      const grid = $('roleGrid');
+      const grid = $('roles-grid');
       grid.innerHTML = '';
       Object.values(ROLES).forEach(r => {
         const div = document.createElement('div');
         div.className = `role-card ${myRole === r.id ? 'selected' : ''}`;
         if (myRole === r.id) div.style.borderColor = r.color;
         div.innerHTML = `
-          <div class="role-head">
-            <div class="role-name" style="color:${r.color};">${r.icon} ${r.name}</div>
-            <span class="role-cd">${r.ability} • ${r.cd}s</span>
+          <div class="role-top">
+            <span class="role-title" style="color:${r.color};">${r.icon} ${r.name}</span>
+            <span class="role-tool">${r.tool} (${r.cd}s)</span>
           </div>
           <div class="role-desc">${r.desc}</div>
         `;
@@ -1971,170 +1589,165 @@
     renderRoleCards();
 
     function renderLobby() {
-      const list = $('rosterList');
-      list.innerHTML = '';
-      const arr = Object.values(playersMap);
+      if (!roomData) return;
+      const meta = roomData.meta || { hostId: pid, difficulty: 'STANDARD' };
+      const players = roomData.players || {};
+      const list = Object.values(players);
+      const scale = getScalingInfo(list.length);
+
+      $('lobby-code').textContent = roomCode || '----';
+      $('lobby-scale-badge').textContent = scale.label;
+      $('lobby-scale-badge').className = `scale-badge ${scale.cls}`;
+      $('lobby-synergy-badge').style.display = hasSynergy(players) ? 'inline-flex' : 'none';
+
+      document.querySelectorAll('.diff-btn').forEach(b => {
+        b.classList.toggle('active', b.dataset.diff === meta.difficulty);
+        b.disabled = !isHost;
+      });
+
+      const roster = $('roster-list');
+      roster.innerHTML = '';
       for (let i = 0; i < 4; i++) {
-        const p = arr[i];
-        const div = document.createElement('div');
+        const p = list[i];
+        const row = document.createElement('div');
         if (p) {
           const r = ROLES[p.role] || ROLES.SCANNER;
-          div.className = 'roster-slot';
-          div.innerHTML = `
+          row.className = 'roster-row';
+          row.innerHTML = `
             <div>
               <strong style="color:#fff;">${p.name}</strong>
-              ${p.id === uid ? '<span class="tag tag-you">YOU</span>' : ''}
-              ${roomMeta && roomMeta.hostId === p.id ? '<span class="tag tag-host">HOST</span>' : ''}
+              ${p.id === meta.hostId ? '<span style="margin-left:6px; color:var(--amber); font-size:11px;">👑 HOST</span>' : ''}
+              ${p.id === pid ? '<span style="margin-left:6px; color:var(--cyan); font-size:11px;">(YOU)</span>' : ''}
             </div>
             <span style="font-family:var(--font-mono); font-size:11px; font-weight:800; color:${r.color};">${r.icon} ${r.name}</span>
           `;
         } else {
-          div.className = 'roster-slot empty';
-          div.textContent = 'Open Squad Slot';
+          row.className = 'roster-row empty';
+          row.textContent = 'Open Squad Slot';
         }
-        list.appendChild(div);
+        roster.appendChild(row);
       }
-      $('btnLaunch').style.display = isHost ? 'inline-flex' : 'none';
-      $('waitHostBanner').style.display = isHost ? 'none' : 'block';
+
+      $('btn-deploy').style.display = isHost ? 'inline-flex' : 'none';
+      $('btn-deploy').textContent = scale.btnText;
+      $('guest-wait').style.display = isHost ? 'none' : 'block';
     }
 
     // =========================================================================
-    // 8. HOST SIMULATION: FLOOR CREATION & AUTHORITATIVE TICK (~11Hz)
+    // 7. HOST SIMULATION & FLOOR GENERATION
     // =========================================================================
-    function buildFloorWorld(seed, floor, prevCredits = 0, upgrades = [], totalHaul = 0, totalItems = 0) {
-      const mutIdx = floor === 1 ? 0 : Math.floor(Math.random() * MUTATORS.length);
-      const mut = MUTATORS[mutIdx];
-      const mData = generateFacilityMap(seed, floor, mut);
-      const pCount = Math.max(1, Object.keys(playersMap).length);
-      const diffMult = roomMeta && roomMeta.difficulty === 'HARDCORE' ? 1.25 : 1.0;
+    function buildFloorState(seed, floor, prevCredits = 0, upgrades = [], stats = { floors: 0, credits: 0, relics: 0, revives: 0 }) {
+      const players = (roomData && roomData.players) || {};
+      const pCount = Math.max(1, Object.keys(players).length);
+      const scale = getScalingInfo(pCount);
+      const diffMult = (roomData && roomData.meta && roomData.meta.difficulty === 'HARDCORE') ? 1.25 : 1.0;
 
-      const quota = Math.round((220 + 80 * pCount + (floor - 1) * 140) * diffMult);
+      const mod = floor === 1 ? MODIFIERS[0] : MODIFIERS[Math.floor(Math.random() * MODIFIERS.length)];
+      const mData = generateMap(seed, floor);
       const rng = mulberry32((seed + floor * 3571) >>> 0);
 
-      // Spawn Loot (at least 2.5x quota)
+      const quota = Math.round((scale.quotaBase + (floor - 1) * 130) * diffMult);
       const loot = [];
-      let totalSpawnedVal = 0;
-      const targetVal = quota * 2.5;
-      const nonPodRooms = mData.rooms.slice(1);
+      let spawnedVal = 0;
 
-      // Vault Relics
-      nonPodRooms.filter(r => r.isVault).forEach(r => {
+      // Sync Vault & Locked Vault Jackpots
+      mData.rooms.filter(r => r.isVault || r.isSyncVault).forEach(r => {
         for (let k = 0; k < 2; k++) {
-          const tpl = LOOT_TYPES.heavy[Math.floor(rng() * LOOT_TYPES.heavy.length)];
-          const val = Math.round(tpl.val * mut.lootMult);
-          loot.push({
-            id: `l_${loot.length}`, ...tpl, val,
-            x: (r.x + 1 + rng() * (r.w - 2)) * TILE,
-            y: (r.y + 1 + rng() * (r.h - 2)) * TILE,
-            vx: 0, vy: 0, holder: null
-          });
-          totalSpawnedVal += val;
+          const tpl = LOOT_TABLE.heavy[Math.floor(rng() * LOOT_TABLE.heavy.length)];
+          const val = Math.round(tpl.val * mod.lootMult);
+          loot.push({ id: `l_${loot.length}`, ...tpl, val, x: (r.x + 1 + rng() * (r.w - 2)) * TILE, y: (r.y + 1 + rng() * (r.h - 2)) * TILE, vx: 0, vy: 0, holder: null });
+          spawnedVal += val;
         }
       });
 
-      // Spawn 1–2 Keycards in non-vault rooms
-      const normalRooms = nonPodRooms.filter(r => !r.isVault);
-      const keyCount = mut.lockdown ? 2 : 1;
-      for (let k = 0; k < Math.min(keyCount, normalRooms.length); k++) {
-        const r = normalRooms[Math.floor(rng() * normalRooms.length)];
-        loot.push({
-          id: `l_${loot.length}`, ...LOOT_TYPES.keycard,
-          x: (r.x + 1 + rng() * (r.w - 2)) * TILE,
-          y: (r.y + 1 + rng() * (r.h - 2)) * TILE,
-          vx: 0, vy: 0, holder: null
-        });
-      }
-
-      // Fill remaining rooms with Light / Medium / occasional Heavy loot
-      let safety = 0;
-      while (totalSpawnedVal < targetVal && safety < 50 && normalRooms.length > 0) {
-        safety++;
+      const normalRooms = mData.rooms.filter(r => !r.isPod && !r.isVault && !r.isSyncVault);
+      let guard = 0;
+      while (spawnedVal < quota * 2.4 && guard < 45 && normalRooms.length > 0) {
+        guard++;
         const r = normalRooms[Math.floor(rng() * normalRooms.length)];
         const roll = rng();
-        const pool = roll < 0.55 ? LOOT_TYPES.light : (roll < 0.88 ? LOOT_TYPES.medium : LOOT_TYPES.heavy);
+        const pool = mod.heavyBonus
+          ? (roll < 0.35 ? LOOT_TABLE.light : (roll < 0.65 ? LOOT_TABLE.medium : LOOT_TABLE.heavy))
+          : (roll < 0.55 ? LOOT_TABLE.light : (roll < 0.88 ? LOOT_TABLE.medium : LOOT_TABLE.heavy));
         const tpl = pool[Math.floor(rng() * pool.length)];
-        const val = Math.round(tpl.val * mut.lootMult);
-        loot.push({
-          id: `l_${loot.length}`, ...tpl, val,
-          x: (r.x + 1 + rng() * (r.w - 2)) * TILE,
-          y: (r.y + 1 + rng() * (r.h - 2)) * TILE,
-          vx: 0, vy: 0, holder: null
-        });
-        totalSpawnedVal += val;
+        const val = Math.round(tpl.val * mod.lootMult);
+        loot.push({ id: `l_${loot.length}`, ...tpl, val, x: (r.x + 1 + rng() * (r.w - 2)) * TILE, y: (r.y + 1 + rng() * (r.h - 2)) * TILE, vx: 0, vy: 0, holder: null });
+        spawnedVal += val;
       }
 
-      // Spawn 2–3 Monster Types
-      const poolTypes = floor === 1 && !mut.lockdown ? ['WEEPER', 'HOUND', 'LURKER'] : ['WEEPER', 'HOUND', 'LURKER', 'SENTINEL'];
-      const threatTypes = [];
-      while (threatTypes.length < Math.min(3, poolTypes.length)) {
-        const pick = poolTypes[Math.floor(rng() * poolTypes.length)];
-        if (!threatTypes.includes(pick)) threatTypes.push(pick);
-      }
-
+      // Monsters scaled by player count & floor
+      const types = ['WEEPER', 'HOUND', 'LURKER', 'SENTINEL'];
+      const baseMon = pCount <= 2 ? 2 : (pCount === 3 ? 3 : 3);
+      const monCount = Math.min(6, baseMon + (floor - 1) + (mod.extraSent ? 1 : 0));
       const monsters = [];
-      const mCount = Math.min(6, 2 + floor + (mut.extraVault ? 1 : 0));
-      for (let i = 0; i < mCount; i++) {
-        const r = nonPodRooms[Math.floor(rng() * nonPodRooms.length)] || mData.rooms[0];
-        const type = threatTypes[i % threatTypes.length];
+      for (let i = 0; i < monCount; i++) {
+        const r = normalRooms[Math.floor(rng() * normalRooms.length)] || mData.rooms[0];
+        const type = (mod.extraSent && i === monCount - 1) ? 'SENTINEL' : types[i % types.length];
         monsters.push({
           id: `m_${i}`, type,
-          x: (r.x + r.w / 2) * TILE,
-          y: (r.y + r.h / 2) * TILE,
-          angle: rng() * Math.PI * 2,
-          stunUntil: 0,
-          frozen: false,
-          targetX: (r.x + r.w / 2) * TILE,
-          targetY: (r.y + r.h / 2) * TILE,
-          alertUntil: 0,
-          attackCd: 0
+          x: (r.x + r.w / 2) * TILE, y: (r.y + r.h / 2) * TILE,
+          angle: rng() * Math.PI * 2, stunUntil: 0, frozen: false,
+          tx: (r.x + r.w / 2) * TILE, ty: (r.y + r.h / 2) * TILE,
+          alertUntil: 0, atkCd: 0
         });
       }
 
       return {
-        seed, floor, mutatorId: mut.id,
-        timeLeft: 180 + mut.timeMod,
-        meltdown: false,
-        meltdownTime: 30,
-        extractCountdown: -1,
-        quota,
-        banked: 0,
-        credits: prevCredits,
-        totalHaul,
-        totalItems,
-        upgrades,
-        shopItems: [],
-        shopRerolled: false,
-        doors: mData.doors,
-        loot,
-        monsters,
-        threatTypes,
-        flares: [],
-        ripples: [],
-        sonarUntil: 0,
-        endReason: ''
+        seed, floor, modId: mod.id,
+        timeLeft: 165 + mod.timeMod,
+        meltdown: false, meltdownTime: 30, extractCd: -1,
+        quota, banked: 0, credits: prevCredits,
+        upgrades, shopItems: [], shopRerolled: false,
+        doors: mData.doors, syncPads: mData.syncPads,
+        loot, monsters, flares: [], ripples: [],
+        sonarUntil: 0, stats, endReason: ''
       };
     }
 
-    async function launchExpedition() {
-      if (!isHost || !roomCode) return;
-      sfx.unlock();
-      const seed = Math.floor(Math.random() * 999999);
-      hostWorld = buildFloorWorld(seed, 1, 0, [], 0, 0);
-      await actionsRef.remove();
-      await worldRef.set(hostWorld);
-      await metaRef.update({ status: 'playing' });
+    async function startGame() {
+      try {
+        if (!isHost || !roomCode) return;
+        sfx.unlock();
+        const seed = Math.floor(Math.random() * 999999);
+        hostState = buildFloorState(seed, 1, 0, [], { floors: 0, credits: 0, relics: 0, revives: 0 });
+        await db.ref(`sector_zero_rooms/${roomCode}/actions`).remove();
+        await db.ref(`sector_zero_rooms/${roomCode}/state`).set(hostState);
+        await db.ref(`sector_zero_rooms/${roomCode}/meta/status`).set('playing');
+      } catch (err) {
+        console.error(err);
+        showToast('Error: ' + err.message, 'error');
+      }
     }
 
-    function sendAction(type, payload = {}) {
-      if (!actionsRef) return;
-      actionsRef.push({ type, uid, ts: Date.now(), ...payload });
+    function sendAction(type, data = {}) {
+      if (!roomCode) return;
+      db.ref(`sector_zero_rooms/${roomCode}/actions`).push({ type, pid, ts: Date.now(), ...data });
+    }
+
+    function ensureMap() {
+      const st = roomData && roomData.state;
+      if (!st) return;
+      const key = `${st.seed}_${st.floor}`;
+      if (key === mapKey && mapData) return;
+      mapKey = key;
+      mapData = generateMap(st.seed, st.floor);
+      fog = Array.from({ length: MAP_H }, () => new Uint8Array(MAP_W));
+
+      me.x = (mapData.pod.x + 2 + Math.random() * 2) * TILE;
+      me.y = (mapData.pod.y + 2 + Math.random() * 2) * TILE;
+      me.maxHp = hasUpgrade('biogel') ? 130 : 100;
+      me.hp = me.maxHp;
+      me.downed = false;
+      me.stamina = 100;
+      me.toolCd = 0;
+      prevBanked = st.banked || 0;
     }
 
     function startLoops() {
-      if (!syncTimer) syncTimer = setInterval(syncMyPlayer, 66);
+      if (!syncTimer) syncTimer = setInterval(syncMe, 66);
       if (isHost && !hostTimer) {
-        if (!hostWorld && world) hostWorld = JSON.parse(JSON.stringify(world));
-        hostTimer = setInterval(runHostTick, 90);
+        if (!hostState && roomData && roomData.state) hostState = JSON.parse(JSON.stringify(roomData.state));
+        hostTimer = setInterval(hostTick, 90);
       }
     }
 
@@ -2143,899 +1756,682 @@
       if (hostTimer) { clearInterval(hostTimer); hostTimer = null; }
     }
 
-    function syncMyPlayer() {
-      if (!myPlayerRef || !roomMeta || roomMeta.status !== 'playing') return;
+    function syncMe() {
+      if (!myPlayerRef || !roomData || !roomData.meta || roomData.meta.status !== 'playing') return;
       myPlayerRef.update({
-        x: Math.round(me.x),
-        y: Math.round(me.y),
+        x: Math.round(me.x), y: Math.round(me.y),
         angle: Number(me.angle.toFixed(2)),
-        hp: Math.round(me.hp),
-        downed: me.downed,
-        sprinting: me.sprinting,
-        lightOn: me.lightOn,
-        abilityCd: Number(me.abilityCd.toFixed(1)),
-        ping: me.ping,
-        lastSeen: Date.now()
+        hp: Math.round(me.hp), downed: me.downed,
+        sprinting: me.sprinting, ping: me.ping
       });
     }
 
-    function addNoiseRipple(x, y, baseRadius) {
-      if (!hostWorld) return;
-      const mut = MUTATORS.find(m => m.id === hostWorld.mutatorId) || MUTATORS[0];
-      const damp = (hostWorld.upgrades || []).includes('dampener') ? 0.6 : 1.0;
-      const r = Math.round(baseRadius * mut.echo * damp);
-      if (!hostWorld.ripples) hostWorld.ripples = [];
-      hostWorld.ripples.push({ x: Math.round(x), y: Math.round(y), r, born: Date.now() });
-      // Alert Hounds within radius
-      (hostWorld.monsters || []).forEach(m => {
-        if (m.type === 'HOUND' && Math.hypot(m.x - x, m.y - y) <= r + 140) {
-          m.targetX = x; m.targetY = y; m.alertUntil = Date.now() + 5500;
+    function addNoise(x, y, baseR) {
+      if (!hostState) return;
+      const damp = (hostState.upgrades || []).includes('treads') ? 0.6 : 1.0;
+      const r = Math.round(baseR * damp);
+      if (!hostState.ripples) hostState.ripples = [];
+      hostState.ripples.push({ x: Math.round(x), y: Math.round(y), r, born: Date.now() });
+      (hostState.monsters || []).forEach(m => {
+        if (m.type === 'HOUND' && Math.hypot(m.x - x, m.y - y) <= r + 150) {
+          m.tx = x; m.ty = y; m.alertUntil = Date.now() + 5000;
         }
       });
     }
 
     function processHostAction(act) {
-      if (!hostWorld) return;
-      const p = playersMap[act.uid];
+      const players = (roomData && roomData.players) || {};
+      const p = players[act.pid];
       const now = Date.now();
-      const upgs = hostWorld.upgrades || [];
+      const upgs = hostState.upgrades || [];
 
       if (act.type === 'pickup' && p && !p.downed) {
-        const held = (hostWorld.loot || []).find(l => l.holder === p.id);
-        if (held) return;
-        const near = (hostWorld.loot || []).find(l => !l.holder && Math.hypot(l.x - p.x, l.y - p.y) < 58);
+        if ((hostState.loot || []).some(l => l.holder === p.id)) return;
+        const near = (hostState.loot || []).find(l => !l.holder && Math.hypot(l.x - p.x, l.y - p.y) < 58);
         if (near) near.holder = p.id;
       } else if (act.type === 'drop' && p) {
-        const held = (hostWorld.loot || []).find(l => l.holder === p.id);
+        const held = (hostState.loot || []).find(l => l.holder === p.id);
         if (held) {
           held.holder = null;
-          const throwMult = (p.role === 'BREACHER' ? 1.5 : 1.0) * (upgs.includes('magnets') ? 1.35 : 1.0);
-          const spd = (held.weight === 'heavy' ? 7 : 10) * throwMult;
+          const mult = upgs.includes('thruster') ? 1.4 : 1.0;
+          const spd = (held.weight === 'heavy' ? 7.5 : 10.5) * mult;
           held.vx = Math.cos(act.angle || 0) * spd;
           held.vy = Math.sin(act.angle || 0) * spd;
-          if (held.weight === 'heavy') addNoiseRipple(p.x, p.y, 290);
-          else addNoiseRipple(p.x, p.y, 180);
+          addNoise(p.x, p.y, held.weight === 'heavy' ? 280 : 180);
         }
       } else if (act.type === 'door' && p && !p.downed) {
-        const door = (hostWorld.doors || []).find(d => Math.hypot((d.tx + 0.5) * TILE - p.x, (d.ty + 0.5) * TILE - p.y) < 76);
+        const maxDist = (act.remote && p.role === 'ENGINEER') ? 320 : 76;
+        const door = (hostState.doors || []).find(d => d.type === 'blast' && Math.hypot((d.tx + 0.5) * TILE - p.x, (d.ty + 0.5) * TILE - p.y) < maxDist);
         if (!door) return;
-        if (door.type === 'vault' && !door.open) {
-          const key = (hostWorld.loot || []).find(l => l.holder === p.id && l.weight === 'keycard');
-          if (key) {
-            door.open = true; door.sealed = false;
-            hostWorld.loot = hostWorld.loot.filter(l => l.id !== key.id);
-            addNoiseRipple(p.x, p.y, 200);
-          }
-          return;
+        door.open = !door.open;
+        door.sealed = Boolean(act.remote && p.role === 'ENGINEER' && !door.open);
+        door.hp = (door.sealed ? 12 : 4) * (upgs.includes('seals') ? 2 : 1);
+        addNoise((door.tx + 0.5) * TILE, (door.ty + 0.5) * TILE, 170);
+      } else if (act.type === 'hackVault' && p && !p.downed) {
+        const v = (hostState.doors || []).find(d => d.type === 'vault' && !d.open && Math.hypot((d.tx + 0.5) * TILE - p.x, (d.ty + 0.5) * TILE - p.y) < 80);
+        if (v) {
+          v.open = true; v.sealed = false;
+          if (p.role !== 'BREACHER') addNoise((v.tx + 0.5) * TILE, (v.ty + 0.5) * TILE, 320);
         }
-        if (act.seal && p.role === 'ENGINEER') {
-          door.open = false;
-          door.sealed = !door.sealed;
-          door.hp = (door.sealed ? 10 : 3) * (upgs.includes('bulkhead') ? 2 : 1);
-          addNoiseRipple((door.tx + 0.5) * TILE, (door.ty + 0.5) * TILE, 210);
-        } else {
-          door.open = !door.open;
-          door.sealed = false;
-          door.hp = 3 * (upgs.includes('bulkhead') ? 2 : 1);
-          addNoiseRipple((door.tx + 0.5) * TILE, (door.ty + 0.5) * TILE, 170);
-        }
-      } else if (act.type === 'ability' && p && !p.downed) {
-        const durMult = upgs.includes('flares') ? 1.4 : 1.0;
+      } else if (act.type === 'tool' && p && !p.downed) {
+        const durMult = upgs.includes('thruster') ? 1.35 : 1.0;
         if (p.role === 'SCANNER') {
-          hostWorld.sonarUntil = now + Math.round(3200 * durMult);
-        } else if (p.role === 'BREACHER') {
-          const vault = (hostWorld.doors || []).find(d => d.type === 'vault' && !d.open && Math.hypot((d.tx + 0.5) * TILE - p.x, (d.ty + 0.5) * TILE - p.y) < 88);
-          if (vault) {
-            vault.open = true; vault.sealed = false;
-          } else {
-            (hostWorld.monsters || []).forEach(m => {
-              if (Math.hypot(m.x - p.x, m.y - p.y) < 170) {
-                m.stunUntil = now + 2200;
-                const a = Math.atan2(m.y - p.y, m.x - p.x);
-                m.x += Math.cos(a) * 45; m.y += Math.sin(a) * 45;
-              }
-            });
-          }
-          addNoiseRipple(p.x, p.y, 340);
+          hostState.sonarUntil = now + Math.round(6500 * durMult);
         } else if (p.role === 'ENGINEER') {
-          if (!hostWorld.flares) hostWorld.flares = [];
-          const tx = p.x + Math.cos(act.angle || 0) * 140;
-          const ty = p.y + Math.sin(act.angle || 0) * 140;
-          hostWorld.flares.push({ x: Math.round(tx), y: Math.round(ty), r: Math.round(210 * durMult), expiresAt: now + Math.round(20000 * durMult) });
+          if (!hostState.flares) hostState.flares = [];
+          hostState.flares.push({ x: Math.round(p.x + Math.cos(act.angle || 0) * 110), y: Math.round(p.y + Math.sin(act.angle || 0) * 110), r: Math.round(210 * durMult), exp: now + Math.round(22000 * durMult) });
         } else if (p.role === 'MEDIC') {
-          (hostWorld.monsters || []).forEach(m => {
-            if (Math.hypot(m.x - p.x, m.y - p.y) < 210) m.stunUntil = now + 4000;
+          (hostState.monsters || []).forEach(m => { if (Math.hypot(m.x - p.x, m.y - p.y) < 220) m.stunUntil = now + 3500; });
+          const maxHp = upgs.includes('biogel') ? 130 : 100;
+          Object.values(players).forEach(ally => {
+            if (!ally.downed && Math.hypot(ally.x - p.x, ally.y - p.y) < 220) {
+              db.ref(`sector_zero_rooms/${roomCode}/players/${ally.id}/hp`).set(Math.min(maxHp, (ally.hp || 100) + 25));
+            }
           });
         }
       } else if (act.type === 'revive' && p && !p.downed) {
-        const target = playersMap[act.targetId];
+        const target = players[act.targetId];
         if (target && target.downed) {
-          const maxHp = upgs.includes('nanites') ? 130 : 100;
-          const healHp = p.role === 'MEDIC' ? maxHp : Math.round(maxHp * 0.5);
-          db.ref(`sector_zero_rooms/${roomCode}/players/${target.id}`).update({ downed: false, hp: healHp });
+          const maxHp = upgs.includes('biogel') ? 130 : 100;
+          const heal = p.role === 'MEDIC' ? maxHp : Math.round(maxHp * 0.55);
+          db.ref(`sector_zero_rooms/${roomCode}/players/${target.id}`).update({ downed: false, hp: heal });
+          hostState.stats.revives = (hostState.stats.revives || 0) + 1;
         }
       } else if (act.type === 'extract') {
-        if (hostWorld.banked >= hostWorld.quota && hostWorld.extractCountdown < 0) {
-          hostWorld.extractCountdown = 5.0;
-        }
+        if (hostState.banked >= hostState.quota && hostState.extractCd < 0) hostState.extractCd = 5.0;
       } else if (act.type === 'buyUpgrade') {
-        const item = (hostWorld.shopItems || []).find(u => u.id === act.upgradeId && !u.bought);
-        if (item && hostWorld.credits >= item.cost) {
-          hostWorld.credits -= item.cost;
+        const item = (hostState.shopItems || []).find(u => u.id === act.id && !u.bought);
+        if (item && hostState.credits >= item.cost) {
+          hostState.credits -= item.cost;
           item.bought = true;
-          if (!hostWorld.upgrades) hostWorld.upgrades = [];
-          if (!hostWorld.upgrades.includes(item.id)) hostWorld.upgrades.push(item.id);
-          worldRef.set(hostWorld);
+          if (!hostState.upgrades) hostState.upgrades = [];
+          hostState.upgrades.push(item.id);
+          db.ref(`sector_zero_rooms/${roomCode}/state`).set(hostState);
         }
       } else if (act.type === 'rerollShop') {
-        if (!hostWorld.shopRerolled && hostWorld.credits >= 75) {
-          hostWorld.credits -= 75;
-          hostWorld.shopRerolled = true;
-          hostWorld.shopItems = rollShopItems(hostWorld.upgrades || []);
-          worldRef.set(hostWorld);
+        if (!hostState.shopRerolled && hostState.credits >= 60) {
+          hostState.credits -= 60;
+          hostState.shopRerolled = true;
+          hostState.shopItems = rollShop(hostState.upgrades || [], hostState.modId === 'BIOSURGE' ? 4 : 3);
+          db.ref(`sector_zero_rooms/${roomCode}/state`).set(hostState);
         }
-      } else if (act.type === 'nextFloor') {
-        const nextFloor = hostWorld.floor + 1;
-        hostWorld = buildFloorWorld(hostWorld.seed, nextFloor, hostWorld.credits, hostWorld.upgrades || [], hostWorld.totalHaul, hostWorld.totalItems);
-        worldRef.set(hostWorld);
-        metaRef.update({ status: 'playing' });
+      } else if (act.type === 'descend') {
+        hostState = buildFloorState(hostState.seed, hostState.floor + 1, hostState.credits, hostState.upgrades || [], hostState.stats);
+        db.ref(`sector_zero_rooms/${roomCode}/state`).set(hostState);
+        db.ref(`sector_zero_rooms/${roomCode}/meta/status`).set('playing');
       }
     }
 
-    function rollShopItems(owned) {
-      const avail = UPGRADES_POOL.filter(u => !owned.includes(u.id));
-      const shuffled = avail.sort(() => Math.random() - 0.5);
-      return shuffled.slice(0, 4).map(u => ({ ...u, bought: false }));
+    function rollShop(owned, count = 3) {
+      return UPGRADES_POOL.filter(u => !owned.includes(u.id)).sort(() => Math.random() - 0.5).slice(0, count).map(u => ({ ...u, bought: false }));
     }
 
-    function isSolidForHost(x, y) {
+    function isSolid(x, y, doorsArr) {
       if (!mapData) return true;
       const tx = Math.floor(x / TILE), ty = Math.floor(y / TILE);
       if (tx < 0 || ty < 0 || tx >= MAP_W || ty >= MAP_H) return true;
       if (mapData.grid[ty][tx] === 1) return true;
-      const d = (hostWorld.doors || []).find(dr => dr.tx === tx && dr.ty === ty && !dr.open);
-      return Boolean(d);
-    }
-
-    function runHostTick() {
-      if (!isHost || !hostWorld || !mapData || !roomMeta || roomMeta.status !== 'playing') return;
-      const dt = 0.09;
-      const now = Date.now();
-      const players = Object.values(playersMap);
-      const living = players.filter(p => !p.downed);
-      const upgs = hostWorld.upgrades || [];
-
-      // 1. Timers & Meltdown
-      if (!hostWorld.meltdown) {
-        hostWorld.timeLeft = Math.max(0, hostWorld.timeLeft - dt);
-        if (hostWorld.timeLeft <= 0) {
-          hostWorld.meltdown = true;
-          hostWorld.meltdownTime = 30;
-        }
-      } else {
-        hostWorld.meltdownTime = Math.max(0, hostWorld.meltdownTime - dt);
-        if (hostWorld.meltdownTime <= 0) {
-          const inPod = living.filter(p => isInPod(p.x, p.y));
-          if (inPod.length > 0 && hostWorld.banked >= hostWorld.quota) {
-            completeFloor();
-          } else {
-            failExpedition('Reactor Meltdown vaporized the sector before extraction.');
-          }
-          return;
-        }
-      }
-
-      // Check all downed
-      if (players.length > 0 && living.length === 0) {
-        failExpedition('All operatives were downed in the facility.');
-        return;
-      }
-
-      // Extraction Pod Launch Countdown
-      if (hostWorld.extractCountdown >= 0) {
-        const inPod = living.filter(p => isInPod(p.x, p.y));
-        if (inPod.length === 0 || (!hostWorld.meltdown && inPod.length < living.length)) {
-          hostWorld.extractCountdown = -1;
-        } else {
-          hostWorld.extractCountdown -= dt;
-          if (hostWorld.extractCountdown <= 0) {
-            completeFloor();
-            return;
-          }
-        }
-      }
-
-      // 2. Sprint Noise Ripples
-      living.forEach(p => {
-        if (p.sprinting && Math.random() < 0.22) addNoiseRipple(p.x, p.y, 230);
-      });
-
-      // Clean expired flares & ripples
-      hostWorld.flares = (hostWorld.flares || []).filter(f => f.expiresAt > now);
-      hostWorld.ripples = (hostWorld.ripples || []).filter(r => now - r.born < 1200);
-
-      // 3. Loot Physics & Auto-Banking in Pod Bay
-      const fenceMult = upgs.includes('fence') ? 1.25 : 1.0;
-      for (let i = (hostWorld.loot || []).length - 1; i >= 0; i--) {
-        const l = hostWorld.loot[i];
-        if (l.holder) {
-          const h = playersMap[l.holder];
-          if (!h || h.downed) {
-            l.holder = null;
-          } else {
-            l.x = h.x; l.y = h.y;
-          }
-        } else if (Math.abs(l.vx) > 0.2 || Math.abs(l.vy) > 0.2) {
-          const nx = l.x + l.vx, ny = l.y + l.vy;
-          if (!isSolidForHost(nx, l.y)) l.x = nx; else l.vx *= -0.5;
-          if (!isSolidForHost(l.x, ny)) l.y = ny; else l.vy *= -0.5;
-          l.vx *= 0.84; l.vy *= 0.84;
-        }
-
-        // Auto-bank inside Pod Bay
-        if (l.weight !== 'keycard' && isInPod(l.x, l.y)) {
-          const payout = Math.round(l.val * fenceMult);
-          hostWorld.banked += payout;
-          hostWorld.totalHaul += payout;
-          hostWorld.totalItems += 1;
-          hostWorld.loot.splice(i, 1);
-        }
-      }
-
-      // 4. Monster AI
-      const speedMult = (hostWorld.meltdown ? 1.3 : 1.0) * (roomMeta.difficulty === 'HARDCORE' ? 1.15 : 1.0);
-      (hostWorld.monsters || []).forEach(m => {
-        if (m.stunUntil > now) return;
-        m.frozen = false;
-
-        // Find nearest living player
-        let nearest = null, bestD = 9999;
-        living.forEach(p => {
-          const d = Math.hypot(p.x - m.x, p.y - m.y);
-          if (d < bestD) { bestD = d; nearest = p; }
-        });
-
-        let moveSpd = 2.0 * speedMult;
-        let tx = m.targetX, ty = m.targetY;
-
-        if (m.type === 'WEEPER') {
-          // Freeze if inside any flare or player flashlight cone
-          const inFlare = hostWorld.flares.some(f => Math.hypot(f.x - m.x, f.y - m.y) < f.r);
-          const inCone = living.some(p => {
-            if (!p.lightOn) return false;
-            const d = Math.hypot(m.x - p.x, m.y - p.y);
-            const range = (p.role === 'SCANNER' ? 350 : 280) * (upgs.includes('optics') ? 1.3 : 1.0);
-            if (d > range) return false;
-            const a = Math.atan2(m.y - p.y, m.x - p.x);
-            let diff = Math.abs(a - p.angle);
-            if (diff > Math.PI) diff = Math.PI * 2 - diff;
-            return diff < (p.role === 'SCANNER' ? 0.52 : 0.42);
-          });
-          if (inFlare || inCone) { m.frozen = true; return; }
-          if (nearest && bestD < 520) { tx = nearest.x; ty = nearest.y; moveSpd = 4.6 * speedMult; }
-        } else if (m.type === 'HOUND') {
-          if (m.alertUntil > now) {
-            moveSpd = 4.2 * speedMult;
-          } else if (nearest && bestD < 110) {
-            tx = nearest.x; ty = nearest.y; moveSpd = 3.8 * speedMult;
-          } else if (Math.hypot(tx - m.x, ty - m.y) < 30 || Math.random() < 0.02) {
-            const r = mapData.rooms[1 + Math.floor(Math.random() * (mapData.rooms.length - 1))];
-            if (r) { m.targetX = (r.x + r.w / 2) * TILE; m.targetY = (r.y + r.h / 2) * TILE; }
-          }
-        } else if (m.type === 'LURKER') {
-          if (nearest && bestD < 440) {
-            const alliesNear = living.filter(p => p.id !== nearest.id && Math.hypot(p.x - nearest.x, p.y - nearest.y) < 180).length;
-            if (alliesNear > 0) {
-              // Back away from grouped players
-              tx = m.x - (nearest.x - m.x); ty = m.y - (nearest.y - m.y);
-              moveSpd = 1.6 * speedMult;
-            } else {
-              tx = nearest.x; ty = nearest.y; moveSpd = 4.1 * speedMult;
-            }
-          }
-        } else if (m.type === 'SENTINEL') {
-          m.angle += 0.07;
-          moveSpd = 1.5 * speedMult;
-          if (nearest && bestD < 230) {
-            const a = Math.atan2(nearest.y - m.y, nearest.x - m.x);
-            let diff = Math.abs(((a - m.angle + Math.PI * 3) % (Math.PI * 2)) - Math.PI);
-            if (diff < 0.35 && now > m.alertUntil) {
-              m.alertUntil = now + 4000;
-              addNoiseRipple(m.x, m.y, 420);
-            }
-          }
-        }
-
-        // Move toward target & bang on closed doors
-        const ang = Math.atan2(ty - m.y, tx - m.x);
-        if (m.type !== 'SENTINEL') m.angle = ang;
-        const nx = m.x + Math.cos(ang) * moveSpd * 2.2;
-        const ny = m.y + Math.sin(ang) * moveSpd * 2.2;
-
-        const dTileX = Math.floor(nx / TILE), dTileY = Math.floor(ny / TILE);
-        const blockingDoor = (hostWorld.doors || []).find(d => d.tx === dTileX && d.ty === dTileY && !d.open && d.type === 'blast');
-        if (blockingDoor) {
-          blockingDoor.hp -= dt;
-          if (blockingDoor.hp <= 0) { blockingDoor.open = true; blockingDoor.sealed = false; }
-        } else {
-          if (!isSolidForHost(nx, m.y)) m.x = nx;
-          if (!isSolidForHost(m.x, ny)) m.y = ny;
-        }
-
-        // Damage nearest player on contact
-        if (nearest && Math.hypot(nearest.x - m.x, nearest.y - m.y) < 34 && now > (m.attackCd || 0)) {
-          m.attackCd = now + 1300;
-          const dmg = roomMeta.difficulty === 'HARDCORE' ? 48 : 36;
-          const newHp = Math.max(0, (nearest.hp || 100) - dmg);
-          db.ref(`sector_zero_rooms/${roomCode}/players/${nearest.id}`).update({
-            hp: newHp,
-            downed: newHp <= 0
-          });
-        }
-      });
-
-      worldRef.set(hostWorld);
+      return (doorsArr || []).some(d => d.tx === tx && d.ty === ty && !d.open);
     }
 
     function isInPod(x, y) {
       if (!mapData) return false;
-      const r = mapData.podRoom;
+      const r = mapData.pod;
       return x >= r.x * TILE && x <= (r.x + r.w) * TILE && y >= r.y * TILE && y <= (r.y + r.h) * TILE;
     }
 
-    function completeFloor() {
-      const bonus = Math.max(0, hostWorld.banked - hostWorld.quota);
-      hostWorld.credits += bonus;
-      hostWorld.shopItems = rollShopItems(hostWorld.upgrades || []);
-      hostWorld.shopRerolled = false;
-      worldRef.set(hostWorld);
-      Object.keys(playersMap).forEach(pid => {
-        db.ref(`sector_zero_rooms/${roomCode}/players/${pid}`).update({ ready: false, downed: false, hp: (hostWorld.upgrades || []).includes('nanites') ? 130 : 100 });
-      });
-      metaRef.update({ status: 'shop' });
-    }
+    function hostTick() {
+      if (!isHost || !hostState || !mapData || !roomData || !roomData.meta || roomData.meta.status !== 'playing') return;
+      const dt = 0.09, now = Date.now();
+      const players = Object.values(roomData.players || {});
+      const living = players.filter(p => !p.downed);
+      const upgs = hostState.upgrades || [];
+      const mod = MODIFIERS.find(m => m.id === hostState.modId) || MODIFIERS[0];
 
-    function failExpedition(reason) {
-      hostWorld.endReason = reason;
-      worldRef.set(hostWorld);
-      metaRef.update({ status: 'gameover' });
-    }
-
-    // =========================================================================
-    // 9. LOCAL PLAYER MOVEMENT, COLLISION & INTERACTIONS
-    // =========================================================================
-    function isSolidClient(x, y) {
-      if (!mapData) return true;
-      const tx = Math.floor(x / TILE), ty = Math.floor(y / TILE);
-      if (tx < 0 || ty < 0 || tx >= MAP_W || ty >= MAP_H) return true;
-      if (mapData.grid[ty][tx] === 1) return true;
-      const d = (world && world.doors || []).find(dr => dr.tx === tx && dr.ty === ty && !dr.open);
-      return Boolean(d);
-    }
-
-    function updateLocalPlayer(dt) {
-      if (!mapData || !world || !roomMeta || roomMeta.status !== 'playing') return;
-
-      // Sync HP/downed from authoritative player node
-      const myRemote = playersMap[uid];
-      if (myRemote) {
-        if (myRemote.hp < me.hp) { sfx.play('hit'); cam.shake = 12; }
-        me.hp = myRemote.hp;
-        me.downed = myRemote.downed;
+      // 1. Timer & Meltdown
+      if (!hostState.meltdown) {
+        hostState.timeLeft = Math.max(0, hostState.timeLeft - dt);
+        if (hostState.timeLeft <= 0) { hostState.meltdown = true; hostState.meltdownTime = 30; }
+      } else {
+        hostState.meltdownTime = Math.max(0, hostState.meltdownTime - dt);
+        if (hostState.meltdownTime <= 0) {
+          const inPod = living.filter(p => isInPod(p.x, p.y));
+          if (inPod.length > 0 && hostState.banked >= hostState.quota) finishFloor();
+          else failRun('Reactor Meltdown vaporized the sector before extraction.');
+          return;
+        }
       }
 
-      if (me.abilityCd > 0) me.abilityCd = Math.max(0, me.abilityCd - dt);
+      if (players.length > 0 && living.length === 0) {
+        failRun('All squad operatives were downed in Sector Zero.');
+        return;
+      }
 
-      // Movement vector
+      // Extraction Countdown
+      if (hostState.extractCd >= 0) {
+        const inPod = living.filter(p => isInPod(p.x, p.y));
+        if (inPod.length === 0) hostState.extractCd = -1;
+        else {
+          hostState.extractCd -= dt;
+          if (hostState.extractCd <= 0) { finishFloor(); return; }
+        }
+      }
+
+      // 2. Sync Vault 2-Pad Check (1 pad in 1P Solo Test!)
+      const pads = hostState.syncPads || [];
+      if (pads.length === 2) {
+        pads.forEach(pad => { pad.active = living.some(p => Math.hypot(p.x - pad.x, p.y - pad.y) < 34); });
+        const needed = players.length <= 1 ? 1 : 2;
+        if (pads.filter(p => p.active).length >= needed) {
+          const syncDoor = (hostState.doors || []).find(d => d.type === 'sync' && !d.open);
+          if (syncDoor) { syncDoor.open = true; syncDoor.sealed = false; }
+        }
+      }
+
+      // 3. Noise & Cleanup
+      living.forEach(p => { if (p.sprinting && Math.random() < 0.22) addNoise(p.x, p.y, 230); });
+      hostState.flares = (hostState.flares || []).filter(f => f.exp > now);
+      hostState.ripples = (hostState.ripples || []).filter(r => now - r.born < 1200);
+
+      // 4. Loot Physics & Pod Banking
+      const payMult = upgs.includes('scanner') ? 1.25 : 1.0;
+      for (let i = (hostState.loot || []).length - 1; i >= 0; i--) {
+        const l = hostState.loot[i];
+        if (l.holder) {
+          const h = (roomData.players || {})[l.holder];
+          if (!h || h.downed) l.holder = null;
+          else { l.x = h.x; l.y = h.y; }
+        } else if (Math.abs(l.vx) > 0.2 || Math.abs(l.vy) > 0.2) {
+          const nx = l.x + l.vx, ny = l.y + l.vy;
+          if (!isSolid(nx, l.y, hostState.doors)) l.x = nx; else l.vx *= -0.5;
+          if (!isSolid(l.x, ny, hostState.doors)) l.y = ny; else l.vy *= -0.5;
+          l.vx *= 0.84; l.vy *= 0.84;
+        }
+        if (isInPod(l.x, l.y)) {
+          const pay = Math.round(l.val * payMult);
+          hostState.banked += pay;
+          hostState.stats.credits += pay;
+          hostState.stats.relics += 1;
+          hostState.loot.splice(i, 1);
+        }
+      }
+
+      // 5. Monster AI
+      const spdMult = (hostState.meltdown ? 1.3 : 1.0) * (mod.fastMon ? 1.18 : 1.0);
+      const dmgMult = upgs.includes('shield') ? 0.75 : 1.0;
+      (hostState.monsters || []).forEach(m => {
+        if (m.stunUntil > now) return;
+        m.frozen = false;
+
+        let nearest = null, bestD = 9999;
+        living.forEach(p => { const d = Math.hypot(p.x - m.x, p.y - m.y); if (d < bestD) { bestD = d; nearest = p; } });
+
+        let spd = 2.0 * spdMult, tx = m.tx, ty = m.ty;
+        if (m.type === 'WEEPER') {
+          const inFlare = hostState.flares.some(f => Math.hypot(f.x - m.x, f.y - m.y) < f.r);
+          const inLight = living.some(p => {
+            const d = Math.hypot(m.x - p.x, m.y - p.y);
+            if (d > (upgs.includes('optics') ? 360 : 280)) return false;
+            let diff = Math.abs(Math.atan2(m.y - p.y, m.x - p.x) - p.angle);
+            if (diff > Math.PI) diff = Math.PI * 2 - diff;
+            return diff < (mod.narrow ? 0.28 : 0.42);
+          });
+          if (inFlare || inLight) { m.frozen = true; return; }
+          if (nearest && bestD < 500) { tx = nearest.x; ty = nearest.y; spd = 4.6 * spdMult; }
+        } else if (m.type === 'HOUND') {
+          if (m.alertUntil > now) spd = 4.2 * spdMult;
+          else if (nearest && bestD < 100) { tx = nearest.x; ty = nearest.y; spd = 3.8 * spdMult; }
+          else if (Math.hypot(tx - m.x, ty - m.y) < 30 || Math.random() < 0.02) {
+            const r = mapData.rooms[1 + Math.floor(Math.random() * (mapData.rooms.length - 1))];
+            if (r) { m.tx = (r.x + r.w / 2) * TILE; m.ty = (r.y + r.h / 2) * TILE; }
+          }
+        } else if (m.type === 'LURKER') {
+          if (nearest && bestD < 440) {
+            const grouped = living.some(p => p.id !== nearest.id && Math.hypot(p.x - nearest.x, p.y - nearest.y) < 240);
+            if (grouped) { tx = m.x - (nearest.x - m.x); ty = m.y - (nearest.y - m.y); spd = 1.6 * spdMult; }
+            else { tx = nearest.x; ty = nearest.y; spd = 4.0 * spdMult; }
+          }
+        } else if (m.type === 'SENTINEL') {
+          m.angle += 0.07; spd = 1.4 * spdMult;
+          if (nearest && bestD < 220) {
+            const diff = Math.abs(((Math.atan2(nearest.y - m.y, nearest.x - m.x) - m.angle + Math.PI * 3) % (Math.PI * 2)) - Math.PI);
+            if (diff < 0.34 && now > m.alertUntil) { m.alertUntil = now + 4000; addNoise(m.x, m.y, 400); }
+          }
+        }
+
+        const ang = Math.atan2(ty - m.y, tx - m.x);
+        if (m.type !== 'SENTINEL') m.angle = ang;
+        const nx = m.x + Math.cos(ang) * spd * 2.1, ny = m.y + Math.sin(ang) * spd * 2.1;
+        const dtx = Math.floor(nx / TILE), dty = Math.floor(ny / TILE);
+        const door = (hostState.doors || []).find(d => d.tx === dtx && d.ty === dty && !d.open && d.type === 'blast');
+        if (door) {
+          door.hp -= dt;
+          if (door.hp <= 0) { door.open = true; door.sealed = false; }
+        } else {
+          if (!isSolid(nx, m.y, hostState.doors)) m.x = nx;
+          if (!isSolid(m.x, ny, hostState.doors)) m.y = ny;
+        }
+
+        if (nearest && Math.hypot(nearest.x - m.x, nearest.y - m.y) < 32 && now > (m.atkCd || 0)) {
+          m.atkCd = now + 1300;
+          const baseDmg = (roomData.meta.difficulty === 'HARDCORE' ? 46 : 34) * dmgMult;
+          const nhp = Math.max(0, (nearest.hp || 100) - baseDmg);
+          db.ref(`sector_zero_rooms/${roomCode}/players/${nearest.id}`).update({ hp: nhp, downed: nhp <= 0 });
+        }
+      });
+
+      db.ref(`sector_zero_rooms/${roomCode}/state`).set(hostState);
+    }
+
+    function finishFloor() {
+      hostState.credits += Math.max(0, hostState.banked - hostState.quota);
+      hostState.stats.floors += 1;
+      hostState.shopItems = rollShop(hostState.upgrades || [], hostState.modId === 'BIOSURGE' ? 4 : 3);
+      hostState.shopRerolled = false;
+      db.ref(`sector_zero_rooms/${roomCode}/state`).set(hostState);
+      db.ref(`sector_zero_rooms/${roomCode}/meta/status`).set('shop');
+    }
+
+    function failRun(reason) {
+      hostState.endReason = reason;
+      db.ref(`sector_zero_rooms/${roomCode}/state`).set(hostState);
+      db.ref(`sector_zero_rooms/${roomCode}/meta/status`).set('summary');
+    }
+
+    // =========================================================================
+    // 8. LOCAL MOVEMENT, INTERACTIONS & CO-OP ASSIST CARRY
+    // =========================================================================
+    function updateLocal(dt) {
+      const st = roomData && roomData.state;
+      if (!st || !mapData) return;
+      const players = roomData.players || {};
+      const myRemote = players[pid];
+      if (myRemote) {
+        if (myRemote.hp < me.hp) { sfx.play('hit'); cam.shake = 12; }
+        me.hp = myRemote.hp; me.downed = myRemote.downed;
+      }
+      if (me.toolCd > 0) me.toolCd = Math.max(0, me.toolCd - dt);
+
       let dx = 0, dy = 0;
       if (keys['KeyW'] || keys['ArrowUp']) dy -= 1;
       if (keys['KeyS'] || keys['ArrowDown']) dy += 1;
       if (keys['KeyA'] || keys['ArrowLeft']) dx -= 1;
       if (keys['KeyD'] || keys['ArrowRight']) dx += 1;
-      if (dx !== 0 && dy !== 0) { dx *= 0.7071; dy *= 0.7071; }
+      if (dx && dy) { dx *= 0.7071; dy *= 0.7071; }
 
-      const held = (world.loot || []).find(l => l.holder === uid);
+      const held = (st.loot || []).find(l => l.holder === pid);
+      const assist = held && held.weight === 'heavy' && Object.values(players).some(p => p.id !== pid && !p.downed && Math.hypot(p.x - me.x, p.y - me.y) < 120);
       let carryMult = 1.0;
-      if (held) {
-        if (held.weight === 'medium') carryMult = 0.85;
-        if (held.weight === 'heavy') carryMult = (myRole === 'BREACHER' ? 0.82 : 0.55) * (hasUpgrade('servos') ? 1.25 : 1.0);
+      if (held && held.weight === 'heavy' && myRole !== 'BREACHER' && Date.now() > me.dashUntil && !assist) {
+        carryMult = hasUpgrade('harness') ? 0.85 : 0.65;
       }
 
-      const wantsSprint = (keys['ShiftLeft'] || keys['ShiftRight']) && !me.downed && (dx !== 0 || dy !== 0) && me.stamina > 4;
-      me.sprinting = wantsSprint;
-      if (wantsSprint) {
-        me.stamina = Math.max(0, me.stamina - 28 * dt);
-      } else {
-        me.stamina = Math.min(100, me.stamina + (hasUpgrade('thruster') ? 26 : 18) * dt);
-      }
+      const sprint = (keys['ShiftLeft'] || keys['ShiftRight']) && !me.downed && (dx || dy) && me.stamina > 4;
+      me.sprinting = sprint;
+      me.stamina = sprint ? Math.max(0, me.stamina - 28 * dt) : Math.min(100, me.stamina + (hasUpgrade('adren') ? 26 : 18) * dt);
 
-      let spd = me.downed ? 55 : (wantsSprint ? 255 : 175);
+      let spd = me.downed ? 55 : (sprint ? 250 : 175);
       spd *= carryMult;
-      if (hasUpgrade('thruster')) spd *= 1.15;
-      if (Date.now() < me.boostUntil) spd *= 1.25;
+      if (hasSynergy(players)) spd *= 1.10;
+      if (hasUpgrade('adren')) spd *= 1.15;
+      if (Date.now() < me.dashUntil) spd *= 1.5;
 
-      const nx = me.x + dx * spd * dt;
-      const ny = me.y + dy * spd * dt;
-      const r = 13;
-      if (!isSolidClient(nx + Math.sign(dx) * r, me.y - r * 0.6) && !isSolidClient(nx + Math.sign(dx) * r, me.y + r * 0.6)) me.x = nx;
-      if (!isSolidClient(me.x - r * 0.6, ny + Math.sign(dy) * r) && !isSolidClient(me.x + r * 0.6, ny + Math.sign(dy) * r)) me.y = ny;
+      const nx = me.x + dx * spd * dt, ny = me.y + dy * spd * dt, r = 13;
+      if (!isSolid(nx + Math.sign(dx) * r, me.y - 8, st.doors) && !isSolid(nx + Math.sign(dx) * r, me.y + 8, st.doors)) me.x = nx;
+      if (!isSolid(me.x - 8, ny + Math.sign(dy) * r, st.doors) && !isSolid(me.x + 8, ny + Math.sign(dy) * r, st.doors)) me.y = ny;
 
-      // Auto-collect nearby light loot if Magnetized Gloves owned
-      if (!me.downed && !held && hasUpgrade('magnets')) {
-        const nearLight = (world.loot || []).find(l => !l.holder && l.weight === 'light' && Math.hypot(l.x - me.x, l.y - me.y) < 46);
-        if (nearLight) sendAction('pickup');
-      }
+      me.angle = Math.atan2(mouse.wy - me.y, mouse.wx - me.x);
 
-      // Aim angle toward mouse cursor
-      me.angle = Math.atan2(mouse.worldY - me.y, mouse.worldX - me.x);
+      // Hold E for Revive or Vault Hack
+      if (keys['KeyE'] && !me.downed) {
+        const downedMate = Object.values(players).find(p => p.id !== pid && p.downed && Math.hypot(p.x - me.x, p.y - me.y) < 68);
+        const lockedVault = (st.doors || []).find(d => d.type === 'vault' && !d.open && Math.hypot((d.tx + 0.5) * TILE - me.x, (d.ty + 0.5) * TILE - me.y) < 76);
+        if (downedMate) {
+          const req = myRole === 'MEDIC' ? 1.6 : (hasUpgrade('biogel') ? 2.8 : 4.0);
+          me.holdE += dt / req;
+          if (me.holdE >= 1) { me.holdE = 0; sendAction('revive', { targetId: downedMate.id }); sfx.play('deposit'); }
+        } else if (lockedVault) {
+          const req = myRole === 'BREACHER' ? 2.0 : 5.5;
+          me.holdE += dt / req;
+          if (me.holdE >= 1) { me.holdE = 0; sendAction('hackVault'); sfx.play('door'); }
+        } else { me.holdE = 0; }
+      } else { me.holdE = 0; }
 
-      // Update Fog of War
+      // Fog of War
       const ptx = Math.floor(me.x / TILE), pty = Math.floor(me.y / TILE);
-      for (let oy = -4; oy <= 4; oy++) {
-        for (let ox = -4; ox <= 4; ox++) {
-          const fx = ptx + ox, fy = pty + oy;
-          if (fx >= 0 && fy >= 0 && fx < MAP_W && fy < MAP_H && ox * ox + oy * oy <= 18) fogExplored[fy][fx] = 1;
-        }
+      for (let oy = -4; oy <= 4; oy++)
+        for (let ox = -4; ox <= 4; ox++)
+          if (ptx + ox >= 0 && pty + oy >= 0 && ptx + ox < MAP_W && pty + oy < MAP_H && ox * ox + oy * oy <= 18) fog[pty + oy][ptx + ox] = 1;
+    }
+
+    function tapInteract() {
+      const st = roomData && roomData.state;
+      if (!st || me.downed) return;
+      if (isInPod(me.x, me.y) && st.banked >= st.quota) { sendAction('extract'); sfx.play('ping'); return; }
+      const held = (st.loot || []).find(l => l.holder === pid);
+      if (!held && (st.loot || []).some(l => !l.holder && Math.hypot(l.x - me.x, l.y - me.y) < 58)) {
+        sendAction('pickup'); sfx.play('loot'); return;
+      }
+      if ((st.doors || []).some(d => d.type === 'blast' && Math.hypot((d.tx + 0.5) * TILE - me.x, (d.ty + 0.5) * TILE - me.y) < 76)) {
+        sendAction('door', { remote: false }); sfx.play('door');
       }
     }
 
-    function triggerInteract() {
-      if (me.downed || !world) return;
-      // 1. Revive downed teammate
-      const downedMate = Object.values(playersMap).find(p => p.id !== uid && p.downed && Math.hypot(p.x - me.x, p.y - me.y) < 65);
-      if (downedMate) {
-        sendAction('revive', { targetId: downedMate.id });
-        sfx.play('bank');
-        showToast(`Revived ${downedMate.name}!`, 'ok');
-        return;
-      }
-      // 2. Initiate Extraction inside Pod
-      if (isInPod(me.x, me.y) && world.banked >= world.quota) {
-        sendAction('extract');
-        sfx.play('ping');
-        return;
-      }
-      // 3. Pick up nearby loot
-      const held = (world.loot || []).find(l => l.holder === uid);
-      if (!held) {
-        const nearLoot = (world.loot || []).find(l => !l.holder && Math.hypot(l.x - me.x, l.y - me.y) < 58);
-        if (nearLoot) {
-          sendAction('pickup');
-          sfx.play('loot');
-          return;
-        }
-      }
-      // 4. Toggle nearby door
-      const nearDoor = (world.doors || []).find(d => Math.hypot((d.tx + 0.5) * TILE - me.x, (d.ty + 0.5) * TILE - me.y) < 76);
-      if (nearDoor) {
-        sendAction('door', { seal: false });
-        sfx.play('door');
-      }
-    }
+    function useTool() {
+      if (me.downed || me.toolCd > 0 || !roomData) return;
+      const pCount = Object.keys(roomData.players || {}).length;
+      const scale = getScalingInfo(pCount);
+      me.toolCd = ROLES[myRole].cd * scale.cdMult * (hasUpgrade('battery') ? 0.8 : 1.0);
+      sendAction('tool', { angle: me.angle });
 
-    function triggerAbility() {
-      if (me.downed || me.abilityCd > 0 || !world) return;
-      const held = (world.loot || []).find(l => l.holder === uid);
-      if (held && held.weight === 'heavy') {
-        showToast('Drop Heavy Relic (Q) to use ability!', 'err');
-        return;
-      }
-      const role = ROLES[myRole];
-      me.abilityCd = role.cd * (hasUpgrade('cores') ? 0.78 : 1.0);
-      sendAction('ability', { angle: me.angle });
-
-      if (myRole === 'SCANNER') {
-        me.sonarUntil = Date.now() + (hasUpgrade('flares') ? 9000 : 6500);
-        sfx.play('sonar');
-        localRipples.push({ x: me.x, y: me.y, r: 0, maxR: 750, color: '#38bdf8' });
-      } else if (myRole === 'BREACHER') {
-        sfx.play('breach');
-        cam.shake = 10;
-      } else if (myRole === 'ENGINEER') {
-        sfx.play('flare');
-      } else if (myRole === 'MEDIC') {
-        sfx.play('emp');
-        me.boostUntil = Date.now() + 4000;
-        me.stamina = 100;
-        localRipples.push({ x: me.x, y: me.y, r: 0, maxR: 220, color: '#34d399' });
-      }
+      if (myRole === 'SCANNER') { sfx.play('sonar'); localRipples.push({ x: me.x, y: me.y, r: 0, maxR: 700, color: '#38bdf8' }); }
+      else if (myRole === 'BREACHER') { me.dashUntil = Date.now() + 4000; sfx.play('flare'); }
+      else if (myRole === 'ENGINEER') { sfx.play('flare'); }
+      else if (myRole === 'MEDIC') { sfx.play('emp'); localRipples.push({ x: me.x, y: me.y, r: 0, maxR: 220, color: '#f43f5e' }); }
     }
 
     // =========================================================================
-    // 10. 2D RAYCAST LIGHTING & 60FPS CANVAS RENDERER
+    // 9. 60FPS CANVAS & RAYCAST LIGHTING RENDERER
     // =========================================================================
-    const canvas = $('gameCanvas');
-    const ctx = canvas.getContext('2d');
-    const mmCanvas = $('minimapCanvas');
-    const mmCtx = mmCanvas.getContext('2d');
+    const canvas = $('gameCanvas'), ctx = canvas.getContext('2d');
+    const mmCanvas = $('minimapCanvas'), mmCtx = mmCanvas.getContext('2d');
 
     function resizeCanvas() {
-      canvas.width = window.innerWidth;
-      canvas.height = window.innerHeight;
+      const box = $('app-body').getBoundingClientRect();
+      canvas.width = Math.max(320, Math.floor(box.width));
+      canvas.height = Math.max(240, Math.floor(box.height));
       lightCanvas.width = canvas.width;
       lightCanvas.height = canvas.height;
     }
     window.addEventListener('resize', resizeCanvas);
 
-    function castRay(ox, oy, angle, maxDist) {
-      const step = 12;
-      const dx = Math.cos(angle) * step;
-      const dy = Math.sin(angle) * step;
+    function castRay(ox, oy, ang, maxD, doors) {
+      const step = 12, dx = Math.cos(ang) * step, dy = Math.sin(ang) * step;
       let cx = ox, cy = oy;
-      for (let d = 0; d < maxDist; d += step) {
+      for (let d = 0; d < maxD; d += step) {
         cx += dx; cy += dy;
-        if (isSolidClient(cx, cy)) return { x: cx, y: cy };
+        if (isSolid(cx, cy, doors)) return { x: cx, y: cy };
       }
-      return { x: ox + Math.cos(angle) * maxDist, y: oy + Math.sin(angle) * maxDist };
-    }
-
-    function drawLightCone(lctx, px, py, angle, halfSpread, range) {
-      const rays = 26;
-      lctx.beginPath();
-      lctx.moveTo(px - cam.x, py - cam.y);
-      for (let i = 0; i <= rays; i++) {
-        const a = angle - halfSpread + (halfSpread * 2 * i) / rays;
-        const pt = castRay(px, py, a, range);
-        lctx.lineTo(pt.x - cam.x, pt.y - cam.y);
-      }
-      lctx.closePath();
-      const grad = lctx.createRadialGradient(px - cam.x, py - cam.y, 10, px - cam.x, py - cam.y, range);
-      grad.addColorStop(0, 'rgba(255,255,255,0.96)');
-      grad.addColorStop(0.7, 'rgba(255,255,255,0.65)');
-      grad.addColorStop(1, 'rgba(255,255,255,0)');
-      lctx.fillStyle = grad;
-      lctx.fill();
-    }
-
-    function drawRadialLight(lctx, wx, wy, radius, alpha = 0.92) {
-      const sx = wx - cam.x, sy = wy - cam.y;
-      const grad = lctx.createRadialGradient(sx, sy, 8, sx, sy, radius);
-      grad.addColorStop(0, `rgba(255,255,255,${alpha})`);
-      grad.addColorStop(1, 'rgba(255,255,255,0)');
-      lctx.fillStyle = grad;
-      lctx.beginPath();
-      lctx.arc(sx, sy, radius, 0, Math.PI * 2);
-      lctx.fill();
+      return { x: ox + Math.cos(ang) * maxD, y: oy + Math.sin(ang) * maxD };
     }
 
     function renderGame() {
-      if (!mapData || !world) return;
+      const st = roomData && roomData.state;
+      if (!st || !mapData) return;
       const now = Date.now();
+      const players = Object.values(roomData.players || {});
+      const mod = MODIFIERS.find(m => m.id === st.modId) || MODIFIERS[0];
 
-      // Smooth Camera Follow
       cam.x += (me.x - canvas.width / 2 - cam.x) * 0.14;
       cam.y += (me.y - canvas.height / 2 - cam.y) * 0.14;
-      let sx = 0, sy = 0;
-      if (cam.shake > 0.3) {
-        sx = (Math.random() - 0.5) * cam.shake;
-        sy = (Math.random() - 0.5) * cam.shake;
-        cam.shake *= 0.85;
-      }
+      const sx = cam.shake > 0.3 ? (Math.random() - 0.5) * cam.shake : 0;
+      const sy = cam.shake > 0.3 ? (Math.random() - 0.5) * cam.shake : 0;
+      cam.shake *= 0.85;
 
       ctx.save();
-      ctx.fillStyle = '#04070c';
+      ctx.fillStyle = '#04070d';
       ctx.fillRect(0, 0, canvas.width, canvas.height);
       ctx.translate(-Math.round(cam.x) + sx, -Math.round(cam.y) + sy);
 
-      // 1. Draw Visible Tiles
-      const startX = Math.max(0, Math.floor(cam.x / TILE) - 1);
-      const endX = Math.min(MAP_W - 1, Math.ceil((cam.x + canvas.width) / TILE) + 1);
-      const startY = Math.max(0, Math.floor(cam.y / TILE) - 1);
-      const endY = Math.min(MAP_H - 1, Math.ceil((cam.y + canvas.height) / TILE) + 1);
-
-      for (let ty = startY; ty <= endY; ty++) {
-        for (let tx = startX; tx <= endX; tx++) {
-          const v = mapData.grid[ty][tx];
+      // Tiles
+      for (let ty = 0; ty < MAP_H; ty++) {
+        for (let tx = 0; tx < MAP_W; tx++) {
           const px = tx * TILE, py = ty * TILE;
+          if (px + TILE < cam.x || px > cam.x + canvas.width || py + TILE < cam.y || py > cam.y + canvas.height) continue;
+          const v = mapData.grid[ty][tx];
           if (v === 1) {
-            ctx.fillStyle = '#111827';
-            ctx.fillRect(px, py, TILE, TILE);
-            ctx.fillStyle = '#1e293b';
-            ctx.fillRect(px + 2, py + 2, TILE - 4, TILE - 8);
+            ctx.fillStyle = '#111927'; ctx.fillRect(px, py, TILE, TILE);
+            ctx.fillStyle = '#1c2940'; ctx.fillRect(px + 2, py + 2, TILE - 4, TILE - 8);
           } else {
-            ctx.fillStyle = v === 2 ? '#0d1f24' : '#0b111c';
-            ctx.fillRect(px, py, TILE, TILE);
-            ctx.strokeStyle = v === 2 ? 'rgba(52,211,153,0.14)' : 'rgba(56,189,248,0.06)';
+            ctx.fillStyle = v === 2 ? '#0d2324' : '#0b1220'; ctx.fillRect(px, py, TILE, TILE);
+            ctx.strokeStyle = v === 2 ? 'rgba(16,185,129,0.16)' : 'rgba(56,189,248,0.06)';
             ctx.strokeRect(px, py, TILE, TILE);
           }
         }
       }
 
-      // Room Floor Labels & Pod Bay Outline
-      ctx.font = '900 13px monospace';
-      ctx.textAlign = 'center';
+      // Room Labels & Pod
+      ctx.font = '900 12px monospace'; ctx.textAlign = 'center';
       mapData.rooms.forEach(r => {
-        ctx.fillStyle = r.isPod ? 'rgba(52,211,153,0.38)' : (r.isVault ? 'rgba(250,204,21,0.35)' : 'rgba(148,163,184,0.18)');
+        ctx.fillStyle = r.isPod ? 'rgba(16,185,129,0.45)' : (r.isSyncVault ? 'rgba(168,85,247,0.45)' : 'rgba(148,163,184,0.2)');
         ctx.fillText(r.label, (r.x + r.w / 2) * TILE, (r.y + r.h / 2) * TILE);
       });
 
-      const pod = mapData.podRoom;
-      const podReady = world.banked >= world.quota;
-      ctx.strokeStyle = podReady ? '#34d399' : '#38bdf8';
-      ctx.lineWidth = podReady ? 3 : 2;
+      const pod = mapData.pod;
+      const ready = st.banked >= st.quota;
+      ctx.strokeStyle = ready ? '#10b981' : '#38bdf8'; ctx.lineWidth = ready ? 3 : 2;
       ctx.strokeRect(pod.x * TILE + 6, pod.y * TILE + 6, pod.w * TILE - 12, pod.h * TILE - 12);
-      if (podReady) {
-        ctx.fillStyle = '#34d399';
-        ctx.font = '900 12px monospace';
-        const txt = world.extractCountdown >= 0 ? `LAUNCHING IN ${Math.ceil(world.extractCountdown)}s` : 'POD READY — PRESS E TO EXTRACT';
-        ctx.fillText(txt, (pod.x + pod.w / 2) * TILE, (pod.y + 1) * TILE);
+      if (ready) {
+        ctx.fillStyle = '#10b981';
+        ctx.fillText(st.extractCd >= 0 ? `EXTRACTING IN ${Math.ceil(st.extractCd)}s` : 'EXTRACTION READY — PRESS E', (pod.x + pod.w / 2) * TILE, (pod.y + 1) * TILE);
       }
 
-      // 2. Doors
-      (world.doors || []).forEach(d => {
+      // Sync Vault Floor Pads
+      (st.syncPads || []).forEach(pad => {
+        ctx.beginPath(); ctx.arc(pad.x, pad.y, 20, 0, Math.PI * 2);
+        ctx.fillStyle = pad.active ? 'rgba(16,185,129,0.45)' : 'rgba(168,85,247,0.25)'; ctx.fill();
+        ctx.strokeStyle = pad.active ? '#10b981' : '#a855f7'; ctx.lineWidth = 2.5; ctx.stroke();
+        ctx.fillStyle = '#fff'; ctx.font = '800 9px monospace'; ctx.fillText('SYNC PAD', pad.x, pad.y + 3);
+      });
+
+      // Doors
+      (st.doors || []).forEach(d => {
         const px = d.tx * TILE, py = d.ty * TILE;
         if (d.open) {
-          ctx.strokeStyle = d.type === 'vault' ? 'rgba(250,204,21,0.35)' : 'rgba(56,189,248,0.28)';
-          ctx.lineWidth = 2;
-          ctx.strokeRect(px + 4, py + 4, TILE - 8, TILE - 8);
+          ctx.strokeStyle = 'rgba(56,189,248,0.25)'; ctx.lineWidth = 2; ctx.strokeRect(px + 4, py + 4, TILE - 8, TILE - 8);
         } else {
-          ctx.fillStyle = d.type === 'vault' ? '#b45309' : (d.sealed ? '#991b1b' : '#334155');
+          ctx.fillStyle = d.type === 'sync' ? '#581c87' : (d.type === 'vault' ? '#92400e' : (d.sealed ? '#991b1b' : '#334155'));
           ctx.fillRect(px + 2, py + 2, TILE - 4, TILE - 4);
-          ctx.strokeStyle = d.type === 'vault' ? '#facc15' : (d.sealed ? '#f43f5e' : '#38bdf8');
-          ctx.lineWidth = 2.5;
-          ctx.strokeRect(px + 4, py + 4, TILE - 8, TILE - 8);
+          ctx.strokeStyle = d.type === 'sync' ? '#a855f7' : (d.type === 'vault' ? '#f59e0b' : '#38bdf8');
+          ctx.lineWidth = 2.5; ctx.strokeRect(px + 4, py + 4, TILE - 8, TILE - 8);
         }
       });
 
-      // 3. Flares
-      (world.flares || []).forEach(f => {
-        ctx.beginPath();
-        ctx.arc(f.x, f.y, 7 + Math.sin(now / 80) * 2, 0, Math.PI * 2);
-        ctx.fillStyle = '#facc15';
-        ctx.fill();
+      // Flares & Loot
+      (st.flares || []).forEach(f => {
+        ctx.beginPath(); ctx.arc(f.x, f.y, 7 + Math.sin(now / 80) * 2, 0, Math.PI * 2);
+        ctx.fillStyle = '#facc15'; ctx.fill();
       });
-
-      // 4. Loot Items
-      (world.loot || []).forEach(l => {
+      (st.loot || []).forEach(l => {
         if (l.holder) return;
-        ctx.beginPath();
-        ctx.arc(l.x, l.y, l.weight === 'heavy' ? 12 : 8, 0, Math.PI * 2);
-        ctx.fillStyle = l.color;
-        ctx.fill();
-        ctx.strokeStyle = '#fff';
-        ctx.lineWidth = 1.5;
-        ctx.stroke();
-        ctx.font = '700 10px monospace';
-        ctx.fillStyle = '#e2e8f0';
-        ctx.fillText(l.weight === 'keycard' ? 'KEYCARD' : `$${l.val}`, l.x, l.y - 14);
+        ctx.beginPath(); ctx.arc(l.x, l.y, l.weight === 'heavy' ? 12 : 8, 0, Math.PI * 2);
+        ctx.fillStyle = l.color; ctx.fill(); ctx.strokeStyle = '#fff'; ctx.lineWidth = 1.5; ctx.stroke();
+        ctx.fillStyle = '#e2e8f0'; ctx.font = '700 10px monospace'; ctx.fillText(`$${l.val}`, l.x, l.y - 14);
       });
 
-      // 5. Monsters
-      (world.monsters || []).forEach(m => {
-        ctx.save();
-        ctx.translate(m.x, m.y);
+      // Monsters
+      (st.monsters || []).forEach(m => {
+        ctx.save(); ctx.translate(m.x, m.y);
         if (m.type === 'SENTINEL') {
-          ctx.rotate(m.angle);
-          ctx.beginPath();
-          ctx.moveTo(0, 0);
-          ctx.arc(0, 0, 210, -0.34, 0.34);
-          ctx.closePath();
-          ctx.fillStyle = 'rgba(244, 63, 94, 0.22)';
-          ctx.fill();
+          ctx.rotate(m.angle); ctx.beginPath(); ctx.moveTo(0, 0); ctx.arc(0, 0, 200, -0.34, 0.34); ctx.closePath();
+          ctx.fillStyle = 'rgba(244,63,94,0.22)'; ctx.fill();
         }
-        ctx.beginPath();
-        ctx.arc(0, 0, 15, 0, Math.PI * 2);
-        ctx.fillStyle = m.type === 'WEEPER' ? '#a78bfa' : (m.type === 'HOUND' ? '#f43f5e' : (m.type === 'LURKER' ? '#34d399' : '#facc15'));
+        ctx.beginPath(); ctx.arc(0, 0, 15, 0, Math.PI * 2);
+        ctx.fillStyle = m.type === 'WEEPER' ? '#38bdf8' : (m.type === 'HOUND' ? '#fb923c' : (m.type === 'LURKER' ? '#a855f7' : '#f43f5e'));
         ctx.fill();
-        if (m.stunUntil > now) {
-          ctx.strokeStyle = '#38bdf8'; ctx.lineWidth = 3; ctx.stroke();
-        }
+        if (m.stunUntil > now) { ctx.strokeStyle = '#38bdf8'; ctx.lineWidth = 3; ctx.stroke(); }
         ctx.restore();
       });
 
-      // 6. Players (Smooth Lerp for remote)
-      Object.values(playersMap).forEach(p => {
-        const isMe = p.id === uid;
-        let px = isMe ? me.x : (p.rx += (p.x - p.rx) * 0.25);
-        let py = isMe ? me.y : (p.ry += (p.y - p.ry) * 0.25);
-        let pa = isMe ? me.angle : p.angle;
+      // Co-op Assist Carry Tether
+      players.forEach(p => {
+        const held = (st.loot || []).find(l => l.holder === p.id && l.weight === 'heavy');
+        if (!held) return;
+        const helper = players.find(o => o.id !== p.id && !o.downed && Math.hypot(o.x - p.x, o.y - p.y) < 120);
+        if (helper) {
+          ctx.strokeStyle = '#10b981'; ctx.lineWidth = 3;
+          ctx.beginPath(); ctx.moveTo(p.x, p.y); ctx.lineTo(helper.x, helper.y); ctx.stroke();
+          ctx.fillStyle = '#10b981'; ctx.font = '800 10px monospace';
+          ctx.fillText('CO-OP ASSIST', (p.x + helper.x) / 2, (p.y + helper.y) / 2 - 10);
+        }
+      });
+
+      // Players
+      players.forEach(p => {
+        const isMe = p.id === pid;
+        const px = isMe ? me.x : p.x, py = isMe ? me.y : p.y, pa = isMe ? me.angle : p.angle;
         const r = ROLES[p.role] || ROLES.SCANNER;
-
-        ctx.save();
-        ctx.translate(px, py);
-        ctx.rotate(pa);
-        ctx.beginPath();
-        ctx.arc(0, 0, 14, 0, Math.PI * 2);
-        ctx.fillStyle = p.downed ? '#7f1d1d' : r.color;
-        ctx.fill();
-        ctx.strokeStyle = '#fff';
-        ctx.lineWidth = isMe ? 2.5 : 1.5;
-        ctx.stroke();
-        // Visor
-        ctx.fillStyle = '#070b11';
-        ctx.fillRect(5, -6, 7, 12);
+        ctx.save(); ctx.translate(px, py); ctx.rotate(pa);
+        ctx.beginPath(); ctx.arc(0, 0, 14, 0, Math.PI * 2);
+        ctx.fillStyle = p.downed ? '#7f1d1d' : r.color; ctx.fill();
+        ctx.strokeStyle = '#fff'; ctx.lineWidth = isMe ? 2.5 : 1.5; ctx.stroke();
+        ctx.fillStyle = '#080d16'; ctx.fillRect(5, -6, 7, 12);
         ctx.restore();
-
-        ctx.font = '700 11px system-ui';
-        ctx.fillStyle = p.downed ? '#fda4af' : '#f8fafc';
-        ctx.textAlign = 'center';
-        ctx.fillText(p.downed ? `${p.name} [SOS]` : p.name, px, py - 20);
+        ctx.fillStyle = p.downed ? '#fda4af' : '#fff'; ctx.font = '700 11px system-ui'; ctx.textAlign = 'center';
+        ctx.fillText(p.downed ? `${p.name} [HOLD E]` : p.name, px, py - 20);
       });
 
+      // Hold-E Progress Ring
+      if (me.holdE > 0) {
+        ctx.beginPath(); ctx.arc(me.x, me.y, 24, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * me.holdE);
+        ctx.strokeStyle = '#10b981'; ctx.lineWidth = 4; ctx.stroke();
+      }
       ctx.restore();
 
-      // 7. REAL-TIME 2D RAYCAST LIGHTING OVERLAY
+      // Raycast Lighting Overlay
       lightCtx.globalCompositeOperation = 'source-over';
-      lightCtx.fillStyle = world.meltdown ? 'rgba(28, 4, 10, 0.88)' : 'rgba(3, 6, 12, 0.93)';
+      lightCtx.fillStyle = st.meltdown ? 'rgba(30, 4, 12, 0.88)' : 'rgba(4, 7, 13, 0.92)';
       lightCtx.fillRect(0, 0, lightCanvas.width, lightCanvas.height);
-
       lightCtx.globalCompositeOperation = 'destination-out';
-      const optMult = hasUpgrade('optics') ? 1.3 : 1.0;
 
-      // Players' Flashlights + Personal Aura
-      Object.values(playersMap).forEach(p => {
-        const px = p.id === uid ? me.x : p.rx;
-        const py = p.id === uid ? me.y : p.ry;
-        const pa = p.id === uid ? me.angle : p.angle;
-        drawRadialLight(lightCtx, px, py, 75, 0.85);
-        if (p.lightOn && !p.downed) {
-          const range = (p.role === 'SCANNER' ? 350 : 280) * optMult;
-          const spread = (p.role === 'SCANNER' ? 0.50 : 0.40) * optMult;
-          drawLightCone(lightCtx, px, py, pa, spread, range);
+      const optMult = hasUpgrade('optics') ? 1.3 : 1.0;
+      const spread = (mod.narrow ? 0.28 : 0.42) * optMult;
+      const range = 290 * optMult;
+
+      players.forEach(p => {
+        const px = p.id === pid ? me.x : p.x, py = p.id === pid ? me.y : p.y, pa = p.id === pid ? me.angle : p.angle;
+        // Personal soft aura
+        const g1 = lightCtx.createRadialGradient(px - cam.x, py - cam.y, 8, px - cam.x, py - cam.y, 80);
+        g1.addColorStop(0, 'rgba(255,255,255,0.85)'); g1.addColorStop(1, 'rgba(255,255,255,0)');
+        lightCtx.fillStyle = g1; lightCtx.beginPath(); lightCtx.arc(px - cam.x, py - cam.y, 80, 0, Math.PI * 2); lightCtx.fill();
+
+        if (!p.downed) {
+          lightCtx.beginPath(); lightCtx.moveTo(px - cam.x, py - cam.y);
+          for (let i = 0; i <= 24; i++) {
+            const pt = castRay(px, py, pa - spread + (spread * 2 * i) / 24, range, st.doors);
+            lightCtx.lineTo(pt.x - cam.x, pt.y - cam.y);
+          }
+          lightCtx.closePath();
+          const g2 = lightCtx.createRadialGradient(px - cam.x, py - cam.y, 10, px - cam.x, py - cam.y, range);
+          g2.addColorStop(0, 'rgba(255,255,255,0.96)'); g2.addColorStop(1, 'rgba(255,255,255,0)');
+          lightCtx.fillStyle = g2; lightCtx.fill();
         }
       });
 
-      // Flares & Emergency Facility Lights
-      (world.flares || []).forEach(f => drawRadialLight(lightCtx, f.x, f.y, f.r, 0.96));
-      (mapData.lights || []).forEach(l => drawRadialLight(lightCtx, l.x, l.y, l.r, 0.72));
+      // Flares & Pod Light
+      (st.flares || []).forEach(f => {
+        const g = lightCtx.createRadialGradient(f.x - cam.x, f.y - cam.y, 10, f.x - cam.x, f.y - cam.y, f.r);
+        g.addColorStop(0, 'rgba(255,255,255,0.96)'); g.addColorStop(1, 'rgba(255,255,255,0)');
+        lightCtx.fillStyle = g; lightCtx.beginPath(); lightCtx.arc(f.x - cam.x, f.y - cam.y, f.r, 0, Math.PI * 2); lightCtx.fill();
+      });
+      const podCx = (pod.x + pod.w / 2) * TILE - cam.x, podCy = (pod.y + pod.h / 2) * TILE - cam.y;
+      const gp = lightCtx.createRadialGradient(podCx, podCy, 15, podCx, podCy, 210);
+      gp.addColorStop(0, 'rgba(255,255,255,0.75)'); gp.addColorStop(1, 'rgba(255,255,255,0)');
+      lightCtx.fillStyle = gp; lightCtx.beginPath(); lightCtx.arc(podCx, podCy, 210, 0, Math.PI * 2); lightCtx.fill();
 
       ctx.drawImage(lightCanvas, 0, 0);
 
-      // 8. TACTICAL OVERLAYS ABOVE DARKNESS (Sonar, Ripples, Pings, Floating Text)
-      ctx.save();
-      ctx.translate(-Math.round(cam.x) + sx, -Math.round(cam.y) + sy);
+      // Tactical Overlays Above Darkness
+      ctx.save(); ctx.translate(-Math.round(cam.x) + sx, -Math.round(cam.y) + sy);
+      const sonarOn = now < (st.sonarUntil || 0);
+      if (sonarOn) {
+        (st.monsters || []).forEach(m => {
+          ctx.beginPath(); ctx.arc(m.x, m.y, 18, 0, Math.PI * 2);
+          ctx.strokeStyle = '#f43f5e'; ctx.lineWidth = 2.5; ctx.stroke();
+          ctx.fillStyle = '#fda4af'; ctx.font = '800 10px monospace'; ctx.textAlign = 'center';
+          ctx.fillText(m.type, m.x, m.y - 22);
+        });
+        (st.loot || []).filter(l => !l.holder).forEach(l => {
+          ctx.beginPath(); ctx.arc(l.x, l.y, 12, 0, Math.PI * 2);
+          ctx.strokeStyle = '#facc15'; ctx.lineWidth = 1.8; ctx.stroke();
+        });
+      }
 
-      // Sound Ripples
-      (world.ripples || []).forEach(rp => {
+      // Noise Ripples & Local Ripples
+      (st.ripples || []).forEach(rp => {
         const age = (now - rp.born) / 1200;
-        ctx.beginPath();
-        ctx.arc(rp.x, rp.y, rp.r * age, 0, Math.PI * 2);
-        ctx.strokeStyle = `rgba(244, 63, 94, ${0.55 * (1 - age)})`;
-        ctx.lineWidth = 2;
-        ctx.stroke();
+        ctx.beginPath(); ctx.arc(rp.x, rp.y, rp.r * age, 0, Math.PI * 2);
+        ctx.strokeStyle = `rgba(244,63,94,${0.55 * (1 - age)})`; ctx.lineWidth = 2; ctx.stroke();
       });
-
-      // Local Ability Ripples
       for (let i = localRipples.length - 1; i >= 0; i--) {
-        const rp = localRipples[i];
-        rp.r += 18;
-        ctx.beginPath();
-        ctx.arc(rp.x, rp.y, rp.r, 0, Math.PI * 2);
-        ctx.strokeStyle = rp.color;
-        ctx.lineWidth = 3;
-        ctx.globalAlpha = Math.max(0, 1 - rp.r / rp.maxR);
-        ctx.stroke();
+        const rp = localRipples[i]; rp.r += 18;
+        ctx.beginPath(); ctx.arc(rp.x, rp.y, rp.r, 0, Math.PI * 2);
+        ctx.strokeStyle = rp.color; ctx.lineWidth = 3; ctx.globalAlpha = Math.max(0, 1 - rp.r / rp.maxR); ctx.stroke();
         ctx.globalAlpha = 1;
         if (rp.r >= rp.maxR) localRipples.splice(i, 1);
       }
 
-      // Sonar Through-Wall Blips
-      const sonarActive = now < me.sonarUntil || now < (world.sonarUntil || 0);
-      if (sonarActive) {
-        (world.monsters || []).forEach(m => {
-          ctx.beginPath();
-          ctx.arc(m.x, m.y, 18, 0, Math.PI * 2);
-          ctx.strokeStyle = '#f43f5e';
-          ctx.lineWidth = 2.5;
-          ctx.stroke();
-          ctx.font = '800 10px monospace';
-          ctx.fillStyle = '#fda4af';
-          ctx.textAlign = 'center';
-          ctx.fillText(m.type, m.x, m.y - 22);
-        });
-        (world.loot || []).filter(l => !l.holder && l.weight === 'heavy').forEach(l => {
-          ctx.beginPath();
-          ctx.arc(l.x, l.y, 14, 0, Math.PI * 2);
-          ctx.strokeStyle = '#facc15';
-          ctx.lineWidth = 2;
-          ctx.stroke();
-        });
-      }
-
-      // Teammates' Tactical Pings
-      Object.values(playersMap).forEach(p => {
+      // Pings
+      players.forEach(p => {
         if (p.ping && now - p.ping.ts < 4500) {
-          ctx.beginPath();
-          ctx.arc(p.ping.x, p.ping.y, 16 + Math.sin(now / 120) * 4, 0, Math.PI * 2);
-          ctx.strokeStyle = '#38bdf8';
-          ctx.lineWidth = 2.5;
-          ctx.stroke();
-          ctx.font = '800 11px monospace';
-          ctx.fillStyle = '#38bdf8';
-          ctx.textAlign = 'center';
+          ctx.beginPath(); ctx.arc(p.ping.x, p.ping.y, 16 + Math.sin(now / 120) * 4, 0, Math.PI * 2);
+          ctx.strokeStyle = '#38bdf8'; ctx.lineWidth = 2.5; ctx.stroke();
+          ctx.fillStyle = '#38bdf8'; ctx.font = '800 10px monospace'; ctx.textAlign = 'center';
           ctx.fillText(`PING: ${p.name}`, p.ping.x, p.ping.y - 22);
         }
       });
 
-      // Floating Callouts
       for (let i = floatTexts.length - 1; i >= 0; i--) {
-        const ft = floatTexts[i];
-        ft.y -= 0.7; ft.life--;
-        ctx.font = '900 13px monospace';
-        ctx.fillStyle = ft.color;
-        ctx.textAlign = 'center';
+        const ft = floatTexts[i]; ft.y -= 0.7; ft.life--;
+        ctx.fillStyle = ft.color; ctx.font = '900 13px monospace'; ctx.textAlign = 'center';
         ctx.fillText(ft.text, ft.x, ft.y);
         if (ft.life <= 0) floatTexts.splice(i, 1);
       }
-
       ctx.restore();
 
-      renderMinimap(sonarActive);
+      renderMinimap(sonarOn, players);
     }
 
-    function renderMinimap(sonarActive) {
-      if (!mapData || !fogExplored) return;
-      mmCtx.fillStyle = '#050910';
-      mmCtx.fillRect(0, 0, mmCanvas.width, mmCanvas.height);
-      const sx = mmCanvas.width / MAP_W;
-      const sy = mmCanvas.height / MAP_H;
-
-      for (let y = 0; y < MAP_H; y++) {
-        for (let x = 0; x < MAP_W; x++) {
-          if (!fogExplored[y][x]) continue;
-          const v = mapData.grid[y][x];
-          mmCtx.fillStyle = v === 2 ? '#059669' : (v === 0 ? '#1e293b' : '#0b111c');
-          mmCtx.fillRect(x * sx, y * sy, sx + 0.4, sy + 0.4);
-        }
-      }
-
-      // Doors for Engineer
-      if (myRole === 'ENGINEER') {
-        (world.doors || []).forEach(d => {
-          mmCtx.fillStyle = d.type === 'vault' ? '#facc15' : '#38bdf8';
-          mmCtx.fillRect(d.tx * sx, d.ty * sy, sx * 1.4, sy * 1.4);
+    function renderMinimap(sonarOn, players) {
+      if (!mapData || !fog) return;
+      mmCtx.fillStyle = '#060a12'; mmCtx.fillRect(0, 0, mmCanvas.width, mmCanvas.height);
+      const sx = mmCanvas.width / MAP_W, sy = mmCanvas.height / MAP_H;
+      for (let y = 0; y < MAP_H; y++)
+        for (let x = 0; x < MAP_W; x++)
+          if (fog[y][x]) {
+            mmCtx.fillStyle = mapData.grid[y][x] === 2 ? '#10b981' : (mapData.grid[y][x] === 0 ? '#1e2d45' : '#0b1220');
+            mmCtx.fillRect(x * sx, y * sy, sx + 0.5, sy + 0.5);
+          }
+      if (sonarOn && roomData && roomData.state) {
+        (roomData.state.monsters || []).forEach(m => {
+          mmCtx.fillStyle = '#f43f5e'; mmCtx.beginPath(); mmCtx.arc((m.x / TILE) * sx, (m.y / TILE) * sy, 3, 0, Math.PI * 2); mmCtx.fill();
         });
       }
-
-      // Sonar Monsters
-      if (sonarActive) {
-        (world.monsters || []).forEach(m => {
-          mmCtx.fillStyle = '#f43f5e';
-          mmCtx.beginPath();
-          mmCtx.arc((m.x / TILE) * sx, (m.y / TILE) * sy, 3, 0, Math.PI * 2);
-          mmCtx.fill();
-        });
-      }
-
-      // Players
-      Object.values(playersMap).forEach(p => {
-        const px = p.id === uid ? me.x : p.rx;
-        const py = p.id === uid ? me.y : p.ry;
+      players.forEach(p => {
+        const px = p.id === pid ? me.x : p.x, py = p.id === pid ? me.y : p.y;
         mmCtx.fillStyle = p.downed ? '#f43f5e' : (ROLES[p.role]?.color || '#fff');
-        mmCtx.beginPath();
-        mmCtx.arc((px / TILE) * sx, (py / TILE) * sy, 3.2, 0, Math.PI * 2);
-        mmCtx.fill();
+        mmCtx.beginPath(); mmCtx.arc((px / TILE) * sx, (py / TILE) * sy, 3.2, 0, Math.PI * 2); mmCtx.fill();
       });
     }
 
     // =========================================================================
-    // 11. HUD, SHOP & GAME OVER UI UPDATES
+    // 10. HUD, SHOP & SUMMARY UI
     // =========================================================================
     function updateGameHUD() {
-      if (!world) return;
-      const mut = MUTATORS.find(m => m.id === world.mutatorId) || MUTATORS[0];
-      $('hudFloor').textContent = `FLOOR ${world.floor}`;
-      $('hudMutator').textContent = mut.name;
+      const st = roomData && roomData.state;
+      if (!st) return;
+      const players = Object.values(roomData.players || {});
+      const mod = MODIFIERS.find(m => m.id === st.modId) || MODIFIERS[0];
+      const scale = getScalingInfo(players.length);
 
-      $('hudQuotaText').textContent = `$${world.banked} / $${world.quota}`;
-      $('hudQuotaBar').style.width = `${Math.min(100, (world.banked / Math.max(1, world.quota)) * 100)}%`;
-      $('hudCredits').textContent = `$${world.credits + Math.max(0, world.banked - world.quota)}`;
+      $('hud-floor').textContent = `FLOOR ${st.floor}`;
+      $('hud-mod').textContent = mod.name;
+      $('hud-scale').textContent = scale.label;
+      $('hud-scale').className = `scale-badge ${scale.cls}`;
+      $('hud-quota').textContent = `$${st.banked} / $${st.quota}`;
+      $('hud-quota-bar').style.width = `${Math.min(100, (st.banked / Math.max(1, st.quota)) * 100)}%`;
+      $('hud-credits').textContent = `$${st.credits + Math.max(0, st.banked - st.quota)}`;
 
-      const t = world.meltdown ? world.meltdownTime : world.timeLeft;
-      const mins = Math.floor(t / 60), secs = Math.floor(t % 60);
-      $('hudTimer').textContent = world.meltdown ? `MELTDOWN ${secs}s` : `${String(mins).padStart(2, '0')}:${String(secs).padStart(2, '0')}`;
-      $('hudTimer').classList.toggle('meltdown', Boolean(world.meltdown));
+      const t = st.meltdown ? st.meltdownTime : st.timeLeft;
+      $('hud-timer').textContent = st.meltdown ? `MELTDOWN ${Math.ceil(t)}s` : `${String(Math.floor(t / 60)).padStart(2, '0')}:${String(Math.floor(t % 60)).padStart(2, '0')}`;
+      $('hud-timer').classList.toggle('meltdown', Boolean(st.meltdown));
 
-      // Threats legend
-      $('threatPills').innerHTML = (world.threatTypes || []).map(tp => `<span class="threat-pill">${tp}</span>`).join('');
-
-      // Squad Panel
-      $('hudSquad').innerHTML = Object.values(playersMap).map(p => {
+      $('hud-squad').innerHTML = players.map(p => {
         const r = ROLES[p.role] || ROLES.SCANNER;
-        const held = (world.loot || []).find(l => l.holder === p.id);
+        const held = (st.loot || []).find(l => l.holder === p.id);
         return `
-          <div class="squad-card ${p.downed ? 'downed' : ''}" style="border-left-color:${r.color};">
-            <div class="squad-row">
+          <div class="squad-item ${p.downed ? 'downed' : ''}" style="border-left-color:${r.color};">
+            <div style="display:flex; justify-content:space-between; font-size:11.5px; font-weight:700; margin-bottom:4px;">
               <span>${r.icon} ${p.name}</span>
               <span style="font-family:var(--font-mono); color:${p.downed ? '#fda4af' : '#94a3b8'};">${p.downed ? 'DOWNED' : `${Math.round(p.hp)} HP`}</span>
             </div>
@@ -3045,84 +2441,102 @@
         `;
       }).join('');
 
-      // Local Role Ability & Carry Slot
       const myR = ROLES[myRole];
-      $('abilityIcon').textContent = myR.icon;
-      $('abilityName').textContent = myR.ability;
-      $('abilityCdText').textContent = me.abilityCd > 0 ? `COOLDOWN ${me.abilityCd.toFixed(1)}s` : 'SPACE • READY';
-      $('abilitySlot').classList.toggle('ready', me.abilityCd <= 0);
-
-      $('hudStaminaVal').textContent = `${Math.round(me.stamina)}%`;
-      $('hudStaminaBar').style.width = `${me.stamina}%`;
-
-      const myHeld = (world.loot || []).find(l => l.holder === uid);
-      $('hudCarryText').textContent = myHeld ? `${myHeld.name}${myHeld.val ? ` ($${myHeld.val})` : ''}` : 'Empty Hands';
+      $('tool-icon').textContent = myR.icon;
+      $('tool-name').textContent = myR.tool;
+      $('tool-cd').textContent = me.toolCd > 0 ? `COOLDOWN ${me.toolCd.toFixed(1)}s` : 'SPACE • READY';
+      $('tool-slot').classList.toggle('ready', me.toolCd <= 0);
+      $('hud-stam-val').textContent = `${Math.round(me.stamina)}%`;
+      $('hud-stam-bar').style.width = `${me.stamina}%`;
+      const myHeld = (st.loot || []).find(l => l.holder === pid);
+      $('hud-carry').textContent = myHeld ? `${myHeld.name} ($${myHeld.val})` : 'Empty Hands';
     }
 
     function renderShop() {
-      if (!world) return;
-      $('shopTitle').textContent = `FLOOR ${world.floor} CLEARED — UPGRADE BAY`;
-      $('shopSummary').textContent = `Banked $${world.banked} / $${world.quota} Quota. Spend shared Team Credits before deploying to Floor ${world.floor + 1}.`;
-      $('shopCredits').textContent = `$${world.credits}`;
+      const st = roomData && roomData.state;
+      if (!st) return;
+      $('shop-title').textContent = `FLOOR ${st.floor} CLEARED — UPGRADE BAY`;
+      $('shop-sub').textContent = `Banked $${st.banked} / $${st.quota} Quota. Buy shared squad upgrades before descending to Floor ${st.floor + 1}.`;
+      $('shop-credits').textContent = `$${st.credits}`;
 
-      const grid = $('upgradeGrid');
+      const grid = $('shop-cards');
       grid.innerHTML = '';
-      (world.shopItems || []).forEach(u => {
-        const card = document.createElement('div');
-        card.className = `upgrade-card ${u.bought ? 'bought' : ''}`;
-        card.innerHTML = `
+      (st.shopItems || []).forEach(u => {
+        const div = document.createElement('div');
+        div.className = `upgrade-card ${u.bought ? 'bought' : ''}`;
+        div.innerHTML = `
           <div>
-            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:5px;">
-              <strong style="color:#fff; font-size:14px;">${u.name}</strong>
+            <div style="display:flex; justify-content:space-between; margin-bottom:5px;">
+              <strong style="color:#fff;">${u.name}</strong>
               <span style="font-family:var(--font-mono); color:var(--emerald); font-weight:900;">$${u.cost}</span>
             </div>
-            <div style="font-size:12px; color:var(--text-muted); line-height:1.4;">${u.desc}</div>
+            <div style="font-size:12px; color:var(--text-muted);">${u.desc}</div>
           </div>
-          <button class="btn btn-sm ${u.bought ? '' : 'btn-emerald'}" ${u.bought || world.credits < u.cost ? 'disabled' : ''} type="button">
+          <button class="btn btn-sm ${u.bought ? '' : 'btn-emerald'}" ${u.bought || st.credits < u.cost ? 'disabled' : ''} type="button">
             ${u.bought ? '✅ PURCHASED' : 'BUY FOR SQUAD'}
           </button>
         `;
-        card.querySelector('button').addEventListener('click', () => {
-          sendAction('buyUpgrade', { upgradeId: u.id });
-          sfx.play('bank');
-        });
-        grid.appendChild(card);
+        div.querySelector('button').addEventListener('click', () => { sendAction('buyUpgrade', { id: u.id }); sfx.play('deposit'); });
+        grid.appendChild(div);
       });
 
-      $('ownedStrip').innerHTML = (world.upgrades || []).length
-        ? world.upgrades.map(id => `<span class="owned-chip">✓ ${UPGRADES_POOL.find(x => x.id === id)?.name || id}</span>`).join('')
-        : '<span style="font-size:12px; color:var(--text-dim);">No squad upgrades yet.</span>';
+      $('shop-owned').innerHTML = (st.upgrades || []).length
+        ? st.upgrades.map(id => `<span class="scale-badge synergy">✓ ${UPGRADES_POOL.find(x => x.id === id)?.name || id}</span>`).join('')
+        : '<span style="font-size:12px; color:var(--text-dim);">No upgrades purchased yet.</span>';
 
-      $('btnReroll').disabled = world.shopRerolled || world.credits < 75;
-      const arr = Object.values(playersMap);
-      const readyCount = arr.filter(p => p.ready).length;
-      $('shopReadyCount').textContent = `${readyCount}/${arr.length} Ready`;
-      $('btnDeployNext').style.display = isHost ? 'inline-flex' : 'none';
-      $('btnDeployNext').textContent = `🚀 DEPLOY FLOOR ${world.floor + 1}`;
+      $('btn-reroll').disabled = st.shopRerolled || st.credits < 60;
+      $('btn-descend').style.display = isHost ? 'inline-flex' : 'none';
+      $('btn-descend').textContent = `🚀 DESCEND TO FLOOR ${st.floor + 1}`;
+      $('shop-wait-host').style.display = isHost ? 'none' : 'inline';
     }
 
-    function renderGameOver() {
-      if (!world) return;
-      $('goReason').textContent = world.endReason || 'Expedition ended.';
-      $('goFloor').textContent = world.floor || 1;
-      $('goHaul').textContent = `$${world.totalHaul || 0}`;
-      $('goItems').textContent = world.totalItems || 0;
-      $('goUpgrades').textContent = (world.upgrades || []).length;
-      $('btnReturnLobby').style.display = isHost ? 'inline-flex' : 'none';
+    function renderSummary() {
+      const st = (roomData && roomData.state) || {};
+      const stats = st.stats || { floors: 0, credits: 0, relics: 0, revives: 0 };
+      $('sum-reason').textContent = st.endReason || 'Expedition terminated.';
+      $('sum-floors').textContent = stats.floors || 0;
+      $('sum-credits').textContent = `$${stats.credits || 0}`;
+      $('sum-relics').textContent = stats.relics || 0;
+      $('sum-revives').textContent = stats.revives || 0;
+      $('btn-play-again').style.display = isHost ? 'inline-flex' : 'none';
     }
 
     // =========================================================================
-    // 12. INPUTS, EVENT LISTENERS & MAIN LOOP
+    // 11. EVENT LISTENERS & MAIN 60FPS LOOP
     // =========================================================================
+    $('btn-sfx').addEventListener('click', () => {
+      sfx.muted = !sfx.muted;
+      $('btn-sfx').textContent = sfx.muted ? '🔇 SFX: OFF' : '🔊 SFX: ON';
+    });
+    $('btn-create-room').addEventListener('click', createRoom);
+    $('btn-join-room').addEventListener('click', joinRoom);
+    $('btn-leave-lobby').addEventListener('click', () => leaveRoom(true));
+    $('btn-leave-game').addEventListener('click', () => leaveRoom(true));
+    $('btn-sum-leave').addEventListener('click', () => leaveRoom(true));
+    $('btn-deploy').addEventListener('click', startGame);
+    $('btn-reroll').addEventListener('click', () => sendAction('rerollShop'));
+    $('btn-descend').addEventListener('click', () => sendAction('descend'));
+    $('btn-play-again').addEventListener('click', () => {
+      if (isHost && roomCode) db.ref(`sector_zero_rooms/${roomCode}/meta/status`).set('lobby');
+    });
+    $('btn-copy-code').addEventListener('click', () => copyText(roomCode, 'Room Code'));
+    $('btn-copy-link').addEventListener('click', () => copyText(`${location.origin}${location.pathname}?room=${roomCode}`, 'Invite Link'));
+
+    document.querySelectorAll('.diff-btn').forEach(b => {
+      b.addEventListener('click', () => {
+        if (isHost && roomCode) db.ref(`sector_zero_rooms/${roomCode}/meta/difficulty`).set(b.dataset.diff);
+      });
+    });
+
     window.addEventListener('keydown', e => {
-      if ($('screen-game').classList.contains('active')) {
+      if ($('view-game').classList.contains('active')) {
         if (['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'Space'].includes(e.code)) e.preventDefault();
         if (!keys[e.code]) {
-          if (e.code === 'KeyE') triggerInteract();
-          if (e.code === 'KeyR') { sendAction('door', { seal: true }); sfx.play('door'); }
+          if (e.code === 'KeyE') tapInteract();
           if (e.code === 'KeyQ') { sendAction('drop', { angle: me.angle }); sfx.play('door'); }
-          if (e.code === 'KeyF') { me.lightOn = !me.lightOn; }
-          if (e.code === 'Space') triggerAbility();
+          if (e.code === 'KeyR') { sendAction('door', { remote: true }); sfx.play('door'); }
+          if (e.code === 'KeyF') { me.ping = { x: Math.round(mouse.wx), y: Math.round(mouse.wy), ts: Date.now() }; sfx.play('ping'); }
+          if (e.code === 'Space') useTool();
         }
       }
       keys[e.code] = true;
@@ -3131,90 +2545,34 @@
 
     canvas.addEventListener('mousemove', e => {
       const rect = canvas.getBoundingClientRect();
-      mouse.x = e.clientX - rect.left;
-      mouse.y = e.clientY - rect.top;
-      mouse.worldX = mouse.x + cam.x;
-      mouse.worldY = mouse.y + cam.y;
+      mouse.x = e.clientX - rect.left; mouse.y = e.clientY - rect.top;
+      mouse.wx = mouse.x + cam.x; mouse.wy = mouse.y + cam.y;
     });
-
     canvas.addEventListener('mousedown', e => {
-      if (!$('screen-game').classList.contains('active')) return;
-      if (e.button === 0) {
-        me.ping = { x: Math.round(mouse.worldX), y: Math.round(mouse.worldY), ts: Date.now() };
-        sfx.play('ping');
-      } else if (e.button === 2) {
-        triggerAbility();
-      }
+      if (!$('view-game').classList.contains('active')) return;
+      if (e.button === 2) { me.ping = { x: Math.round(mouse.wx), y: Math.round(mouse.wy), ts: Date.now() }; sfx.play('ping'); }
     });
     canvas.addEventListener('contextmenu', e => e.preventDefault());
+    $('tool-slot').addEventListener('click', useTool);
 
-    $('abilitySlot').addEventListener('click', triggerAbility);
-
-    // Touch bindings
-    const bindT = (id, fnDown, fnUp) => {
-      const el = $(id);
-      if (!el) return;
-      el.addEventListener('touchstart', e => { e.preventDefault(); fnDown(); }, { passive: false });
-      el.addEventListener('touchend', e => { e.preventDefault(); if (fnUp) fnUp(); }, { passive: false });
-    };
-    bindT('tUp', () => keys['KeyW'] = true, () => keys['KeyW'] = false);
-    bindT('tDown', () => keys['KeyS'] = true, () => keys['KeyS'] = false);
-    bindT('tLeft', () => keys['KeyA'] = true, () => keys['KeyA'] = false);
-    bindT('tRight', () => keys['KeyD'] = true, () => keys['KeyD'] = false);
-    bindT('tInteract', triggerInteract);
-    bindT('tAbility', triggerAbility);
-    bindT('tThrow', () => sendAction('drop', { angle: me.angle }));
-    bindT('tSeal', () => sendAction('door', { seal: true }));
-
-    // UI Buttons
-    $('btnCreateRoom').addEventListener('click', createRoom);
-    $('btnJoinRoom').addEventListener('click', joinRoom);
-    $('btnLeaveLobby').addEventListener('click', () => leaveRoom(true));
-    $('btnLeaveGame').addEventListener('click', () => leaveRoom(true));
-    $('btnGoLeave').addEventListener('click', () => leaveRoom(true));
-    $('btnLaunch').addEventListener('click', launchExpedition);
-
-    $('btnCopyCode').addEventListener('click', () => copyText(roomCode, 'Room Code'));
-    $('btnCopyLink').addEventListener('click', () => {
-      const url = `${window.location.origin}${window.location.pathname}?room=${roomCode}`;
-      copyText(url, 'Invite Link');
-    });
-
-    document.querySelectorAll('.diff-btn').forEach(b => {
-      b.addEventListener('click', () => {
-        if (isHost && metaRef) metaRef.update({ difficulty: b.dataset.diff });
-      });
-    });
-
-    $('btnReroll').addEventListener('click', () => sendAction('rerollShop'));
-    $('btnShopReady').addEventListener('click', () => {
-      me.ready = !me.ready;
-      if (myPlayerRef) myPlayerRef.update({ ready: me.ready });
-    });
-    $('btnDeployNext').addEventListener('click', () => sendAction('nextFloor'));
-    $('btnReturnLobby').addEventListener('click', () => {
-      if (isHost && metaRef) metaRef.update({ status: 'lobby' });
-    });
-
-    // Main 60fps Loop
     let lastTs = performance.now();
-    function frame(ts) {
+    function loop(ts) {
       const dt = Math.min(0.05, (ts - lastTs) / 1000);
       lastTs = ts;
-      if ($('screen-game').classList.contains('active')) {
-        updateLocalPlayer(dt);
+      if ($('view-game').classList.contains('active')) {
+        updateLocal(dt);
         renderGame();
         updateGameHUD();
       }
-      requestAnimationFrame(frame);
+      requestAnimationFrame(loop);
     }
 
     window.onload = () => {
       initFirebase();
       resizeCanvas();
       const params = new URLSearchParams(window.location.search);
-      if (params.get('room')) $('inputCode').value = params.get('room').toUpperCase().slice(0, 4);
-      requestAnimationFrame(frame);
+      if (params.get('room')) $('input-room-code').value = params.get('room').toUpperCase().slice(0, 4);
+      requestAnimationFrame(loop);
     };
   </script>
 </body>
